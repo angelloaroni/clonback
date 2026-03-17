@@ -81,6 +81,7 @@ model eps {
   georreferenciaDesagues    georreferencia_desague[]
   usoDesagues               uso_desague[]
   inspeccionDesagues        inspeccion_desague[]
+  verificados               verificado[]
 }
 
 model localidad {
@@ -374,22 +375,25 @@ model usuario {
   cargo_usuario   String? @db.VarChar(20)
   firma           String? @db.VarChar(400)
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  eps         eps?         @relation(fields: [id_eps], references: [id_eps])
+  verificados verificado[]
 }
 
 model ficha {
-  id_ficha         Int     @id @default(autoincrement())
-  nombre_inspector String? @db.VarChar(100)
+  id_ficha         Int      @id @default(autoincrement())
+  nombre_inspector String?  @db.VarChar(100)
   id_inspector     Int?
-  DNI_inspector    String? @db.VarChar(20)
-  firma_inspector  String? @db.Text
+  DNI_inspector    String?  @db.VarChar(20)
+  firma_inspector  String?  @db.Text
   id_eps           Int?
+  esCorrecto       Boolean?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
   condiciones_predio   condicion_del_predio[]
   conexiones_agua      conexion_agua_predio[]
   inspecciones_desague inspeccion_desague[]
+  verificados          verificado[]
 }
 
 model tipo_predio {
@@ -604,4 +608,15 @@ model inspeccion_desague {
   georef    georreferencia_desague?     @relation(fields: [id_geoDesague], references: [id_geoDesague])
   uso       uso_desague?                @relation(fields: [id_Udesague], references: [id_Udesague])
   eps       eps?                        @relation(fields: [id_eps], references: [id_eps])
+}
+
+model verificado {
+  id_ficha    Int     @id @default(autoincrement())
+  id_usuario  Int?
+  id_eps      Int?
+  informacion String? @db.VarChar(600)
+
+  ficha   ficha?   @relation(fields: [id_ficha], references: [id_ficha])
+  usuario usuario? @relation(fields: [id_usuario], references: [id_usuario])
+  eps     eps?     @relation(fields: [id_eps], references: [id_eps])
 }
