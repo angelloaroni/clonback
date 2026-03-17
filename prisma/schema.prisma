@@ -350,6 +350,8 @@ model usuario {
   cargo_usuario     Int?
   firma             String?   @db.VarChar(400)
   id_superior       Int?
+
+  
 }
 
 
