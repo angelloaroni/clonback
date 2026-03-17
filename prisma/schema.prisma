@@ -15,17 +15,20 @@ datasource db {
 }
 
 model pais {
-  id_pais          Int      @id @default(autoincrement())
-  codigo_iso       String   @db.VarChar(5)
-  nombre_pais      String   @db.VarChar(100)
-  moneda_oficial   String?  @db.VarChar(5)
-  zona_horaria     String?  @db.VarChar(50)
-  idioma_principal String?  @db.VarChar(50)
-  estado           String?  @db.VarChar(10)
+  id_pais          Int     @id @default(autoincrement())
+  codigo_iso       String  @db.VarChar(5)
+  nombre_pais      String  @db.VarChar(100)
+  moneda_oficial   String? @db.VarChar(5)
+  zona_horaria     String? @db.VarChar(50)
+  idioma_principal String? @db.VarChar(50)
+  estado           String? @db.VarChar(10)
 
-  regiones  region[]
-  eps       eps[]
-  rutas     ruta[]
+  regiones      region[]
+  eps           eps[]
+  rutas         ruta[]
+  suministros   suministro[]
+  ordenTrabajos orden_trabajo[]
+  indicadors    indicador[]
 }
 
 model region {
@@ -54,8 +57,30 @@ model eps {
   pais   pais?   @relation(fields: [id_pais], references: [id_pais])
   region region? @relation(fields: [id_region], references: [id_region])
 
-  localidades localidad[]
-  rutas       ruta[]
+  localidades               localidad[]
+  rutas                     ruta[]
+  suministros               suministro[]
+  ordenTrabajos             orden_trabajo[]
+  indicadors                indicador[]
+  usuarios                  usuario[]
+  fichas                    ficha[]
+  tipoPredios               tipo_predio[]
+  actividadDelPredios       actividad_del_predio[]
+  georeferenciaPredios      georeferencia_predio[]
+  condicionDelPredios       condicion_del_predio[]
+  medidorPredios            medidor_predio[]
+  ubicacionConexions        ubicacion_conexion[]
+  georeferenciaConexions    georeferencia_conexion[]
+  situacionConexions        situacion_conexion[]
+  estadoCajas               estado_caja[]
+  lugarConexions            lugar_conexion[]
+  datosConexionImpedimentos datos_conexion_impedimentos[]
+  conexionAguaPredios       conexion_agua_predio[]
+  estadoCajaDesagues        estado_caja_desague[]
+  ubicacionConexionDesagues ubicacion_conexion_desague[]
+  georreferenciaDesagues    georreferencia_desague[]
+  usoDesagues               uso_desague[]
+  inspeccionDesagues        inspeccion_desague[]
 }
 
 model localidad {
@@ -80,27 +105,28 @@ model ruta {
   zona_operativa String? @db.VarChar(100)
   estado         String? @db.VarChar(10)
 
-  pais      pais?      @relation(fields: [id_pais], references: [id_pais])
-  eps       eps?       @relation(fields: [id_eps], references: [id_eps])
-  localidad localidad? @relation(fields: [id_localidad], references: [id_localidad])
+  pais        pais?        @relation(fields: [id_pais], references: [id_pais])
+  eps         eps?         @relation(fields: [id_eps], references: [id_eps])
+  localidad   localidad?   @relation(fields: [id_localidad], references: [id_localidad])
+  suministros suministro[]
 }
 
 model suministro {
-  id_suministro        Int       @id @default(autoincrement())
-  id_pais              Int?
-  id_eps               Int?
-  id_ruta              Int?
-  codigo_usuario       String?   @db.VarChar(30)
-  nombre_titular       String?   @db.VarChar(150)
-  documento_titular    String?   @db.VarChar(20)
-  direccion            String?   @db.VarChar(200)
-  referencia_direccion String?   @db.VarChar(200)
-  lat_predio           Decimal?  @db.Decimal(10,6)
-  lon_predio           Decimal?  @db.Decimal(10,6)
-  categoria_servicio   String?   @db.VarChar(20)
-  estado_operativo_real String?  @db.VarChar(20)
-  fecha_alta           DateTime? @db.Date
-  fecha_baja           DateTime? @db.Date
+  id_suministro         Int       @id @default(autoincrement())
+  id_pais               Int?
+  id_eps                Int?
+  id_ruta               Int?
+  codigo_usuario        String?   @db.VarChar(30)
+  nombre_titular        String?   @db.VarChar(150)
+  documento_titular     String?   @db.VarChar(20)
+  direccion             String?   @db.VarChar(200)
+  referencia_direccion  String?   @db.VarChar(200)
+  lat_predio            Decimal?  @db.Decimal(10, 6)
+  lon_predio            Decimal?  @db.Decimal(10, 6)
+  categoria_servicio    String?   @db.VarChar(20)
+  estado_operativo_real String?   @db.VarChar(20)
+  fecha_alta            DateTime? @db.Date
+  fecha_baja            DateTime? @db.Date
 
   pais pais? @relation(fields: [id_pais], references: [id_pais])
   eps  eps?  @relation(fields: [id_eps], references: [id_eps])
@@ -109,6 +135,7 @@ model suministro {
   conexiones_agua    conexion_agua[]
   conexiones_desague conexion_desague[]
   medidores          medidor[]
+  ordenTrabajos      orden_trabajo[]
 }
 
 model conexion_agua {
@@ -117,8 +144,8 @@ model conexion_agua {
   diametro_tuberia   Int?
   material_tuberia   String?   @db.VarChar(50)
   ubicacion          String?   @db.VarChar(50)
-  lat_conexion       Decimal?  @db.Decimal(10,6)
-  lon_conexion       Decimal?  @db.Decimal(10,6)
+  lat_conexion       Decimal?  @db.Decimal(10, 6)
+  lon_conexion       Decimal?  @db.Decimal(10, 6)
   estado_caja        String?   @db.VarChar(20)
   situacion_conexion String?   @db.VarChar(20)
   fecha_inspeccion   DateTime? @db.Date
@@ -131,8 +158,8 @@ model conexion_desague {
   id_suministro       Int?
   tipo_descarga       String?   @db.VarChar(20)
   estado_caja         String?   @db.VarChar(20)
-  lat_conexion        Decimal?  @db.Decimal(10,6)
-  lon_conexion        Decimal?  @db.Decimal(10,6)
+  lat_conexion        Decimal?  @db.Decimal(10, 6)
+  lon_conexion        Decimal?  @db.Decimal(10, 6)
   uso_reciente        Boolean?
   fecha_inspeccion    DateTime? @db.Date
 
@@ -146,7 +173,7 @@ model medidor {
   marca                String?   @db.VarChar(50)
   modelo               String?   @db.VarChar(50)
   diametro             Int?
-  lectura_actual       Decimal?  @db.Decimal(10,2)
+  lectura_actual       Decimal?  @db.Decimal(10, 2)
   fecha_ultima_lectura DateTime? @db.Date
   estado_medidor       String?   @db.VarChar(20)
   fecha_instalacion    DateTime? @db.Date
@@ -155,25 +182,25 @@ model medidor {
 }
 
 model proceso {
-  id_proceso     Int      @id @default(autoincrement())
-  nombre_proceso String?  @db.VarChar(100)
-  descripcion    String?  @db.Text
-  estado         String?  @db.VarChar(10)
+  id_proceso     Int     @id @default(autoincrement())
+  nombre_proceso String? @db.VarChar(100)
+  descripcion    String? @db.Text
+  estado         String? @db.VarChar(10)
 
   actividades actividad[]
 }
 
 model actividad {
-  id_actividad         Int      @id @default(autoincrement())
-  id_proceso           Int?
-  codigo_actividad     String?  @db.VarChar(20)
-  nombre_actividad     String?  @db.VarChar(100)
-  requiere_georef      Boolean?
-  requiere_fotografia  Boolean?
-  plazo_maximo_horas   Int?
-  criterio_atendido    String?  @db.VarChar(200)
-  impacto_indicador    Boolean?
-  estado               String?  @db.VarChar(10)
+  id_actividad        Int      @id @default(autoincrement())
+  id_proceso          Int?
+  codigo_actividad    String?  @db.VarChar(20)
+  nombre_actividad    String?  @db.VarChar(100)
+  requiere_georef     Boolean?
+  requiere_fotografia Boolean?
+  plazo_maximo_horas  Int?
+  criterio_atendido   String?  @db.VarChar(200)
+  impacto_indicador   Boolean?
+  estado              String?  @db.VarChar(10)
 
   proceso proceso? @relation(fields: [id_proceso], references: [id_proceso])
 
@@ -202,44 +229,46 @@ model orden_trabajo {
 }
 
 model ejecucion {
-  id_ejecucion          Int       @id @default(autoincrement())
-  id_orden              Int?
-  id_usuario            Int?
-  fecha_inicio          DateTime?
-  fecha_fin             DateTime?
-  lat_ejecucion         Decimal?  @db.Decimal(10,6)
-  lon_ejecucion         Decimal?  @db.Decimal(10,6)
-  resultado             String?   @db.VarChar(20)
-  descripcion_trabajo   String?   @db.Text
-  cumple_plazo          Boolean?
-  requiere_subsanacion  Boolean?
-  estado_validacion     String?   @db.VarChar(20)
+  id_ejecucion         Int       @id @default(autoincrement())
+  id_orden             Int?
+  id_usuario           Int?
+  fecha_inicio         DateTime?
+  fecha_fin            DateTime?
+  lat_ejecucion        Decimal?  @db.Decimal(10, 6)
+  lon_ejecucion        Decimal?  @db.Decimal(10, 6)
+  resultado            String?   @db.VarChar(20)
+  descripcion_trabajo  String?   @db.Text
+  cumple_plazo         Boolean?
+  requiere_subsanacion Boolean?
+  estado_validacion    String?   @db.VarChar(20)
 
   orden orden_trabajo? @relation(fields: [id_orden], references: [id_orden])
 
-  evidencias evidencia[]
+  evidencias            evidencia[]
+  ejecucionImpedimentos ejecucion_impedimento[]
+  verificacions         verificacion[]
 }
 
 model evidencia {
-  id_evidencia     Int      @id @default(autoincrement())
-  id_ejecucion     Int?
-  tipo_evidencia   String?  @db.VarChar(50)
-  url_archivo      String?  @db.Text
-  peso_archivo_kb  Int?
-  hash_integridad  String?  @db.VarChar(100)
-  fecha_registro   DateTime?
+  id_evidencia    Int       @id @default(autoincrement())
+  id_ejecucion    Int?
+  tipo_evidencia  String?   @db.VarChar(50)
+  url_archivo     String?   @db.Text
+  peso_archivo_kb Int?
+  hash_integridad String?   @db.VarChar(100)
+  fecha_registro  DateTime?
 
   ejecucion ejecucion? @relation(fields: [id_ejecucion], references: [id_ejecucion])
 }
 
 model impedimento {
-  id_impedimento            Int     @id @default(autoincrement())
-  codigo_impedimento        String? @db.VarChar(20)
-  descripcion               String? @db.Text
-  tipo_impedimento          String? @db.VarChar(20)
-  area_responsable          String? @db.VarChar(100)
-  plazo_subsanacion_horas   Int?
-  afecta_indicador          Boolean?
+  id_impedimento          Int      @id @default(autoincrement())
+  codigo_impedimento      String?  @db.VarChar(20)
+  descripcion             String?  @db.Text
+  tipo_impedimento        String?  @db.VarChar(20)
+  area_responsable        String?  @db.VarChar(100)
+  plazo_subsanacion_horas Int?
+  afecta_indicador        Boolean?
 
   ejecuciones_impedimento ejecucion_impedimento[]
 }
@@ -258,14 +287,14 @@ model ejecucion_impedimento {
 }
 
 model verificacion {
-  id_verificacion             Int      @id @default(autoincrement())
-  id_ejecucion                Int?
-  tipo_verificacion           String?  @db.VarChar(20)
-  resultado_verificacion      String?  @db.VarChar(20)
-  inconsistencia_detectada    Boolean?
-  descripcion_inconsistencia  String?  @db.Text
-  fecha_verificacion          DateTime?
-  usuario_verificador         String?  @db.VarChar(100)
+  id_verificacion            Int       @id @default(autoincrement())
+  id_ejecucion               Int?
+  tipo_verificacion          String?   @db.VarChar(20)
+  resultado_verificacion     String?   @db.VarChar(20)
+  inconsistencia_detectada   Boolean?
+  descripcion_inconsistencia String?   @db.Text
+  fecha_verificacion         DateTime?
+  usuario_verificador        String?   @db.VarChar(100)
 
   ejecucion ejecucion? @relation(fields: [id_ejecucion], references: [id_ejecucion])
 }
@@ -304,21 +333,21 @@ model meta_mensual {
   id_indicador     Int?
   anio             Int?
   mes              Int?
-  valor_meta       Decimal?  @db.Decimal(10,2)
-  rango_tolerancia Decimal?  @db.Decimal(10,2)
+  valor_meta       Decimal?  @db.Decimal(10, 2)
+  rango_tolerancia Decimal?  @db.Decimal(10, 2)
   fecha_registro   DateTime? @db.Date
 
   indicador indicador? @relation(fields: [id_indicador], references: [id_indicador])
 }
 
 model medicion_indicador {
-  id_medicion              Int       @id @default(autoincrement())
-  id_indicador             Int?
-  anio                     Int?
-  mes                      Int?
-  valor_real               Decimal?  @db.Decimal(10,2)
-  porcentaje_cumplimiento  Decimal?  @db.Decimal(10,2)
-  fecha_calculo            DateTime? @db.Date
+  id_medicion             Int       @id @default(autoincrement())
+  id_indicador            Int?
+  anio                    Int?
+  mes                     Int?
+  valor_real              Decimal?  @db.Decimal(10, 2)
+  porcentaje_cumplimiento Decimal?  @db.Decimal(10, 2)
+  fecha_calculo           DateTime? @db.Date
 
   indicador indicador? @relation(fields: [id_indicador], references: [id_indicador])
 
@@ -326,47 +355,40 @@ model medicion_indicador {
 }
 
 model resultado_incentivo {
-  id_resultado     Int       @id @default(autoincrement())
-  id_medicion      Int?
-  tipo_resultado   String?   @db.VarChar(20)
-  monto_calculado  Decimal?  @db.Decimal(12,2)
-  estado_aprobacion String?  @db.VarChar(20)
-  fecha_aprobacion DateTime? @db.Date
+  id_resultado      Int       @id @default(autoincrement())
+  id_medicion       Int?
+  tipo_resultado    String?   @db.VarChar(20)
+  monto_calculado   Decimal?  @db.Decimal(12, 2)
+  estado_aprobacion String?   @db.VarChar(20)
+  fecha_aprobacion  DateTime? @db.Date
 
   medicion medicion_indicador? @relation(fields: [id_medicion], references: [id_medicion])
 }
 
-model cargo_usuario {
-  id_cargo          Int       @id @default(autoincrement())
-  nombre_cargo      String?   @db.VarChar(200)
-}
-
 model usuario {
-  id_usuario        Int       @id @default(autoincrement())
-  codigo_usuario    Int?
-  dni_usuario       String?   @db.VarChar(9)
-  nombre_completo   String?   @db.VarChar(200)
-  id_eps            Int? 
-  cargo_usuario     Int?
-  firma             String?   @db.VarChar(400)
-  id_superior       Int?
+  id_usuario      Int     @id @default(autoincrement())
+  codigo_usuario  Int?
+  dni_usuario     String? @db.VarChar(9)
+  nombre_completo String? @db.VarChar(200)
+  id_eps          Int?
+  cargo_usuario   String? @db.VarChar(20)
+  firma           String? @db.VarChar(400)
 
-  
+  eps eps? @relation(fields: [id_eps], references: [id_eps])
 }
-
 
 model ficha {
-  id_ficha        Int     @id @default(autoincrement())
+  id_ficha         Int     @id @default(autoincrement())
   nombre_inspector String? @db.VarChar(100)
-  id_inspector    Int?
-  DNI_inspector   String? @db.VarChar(20)
-  firma_inspector String? @db.Text
-  id_eps          Int?
+  id_inspector     Int?
+  DNI_inspector    String? @db.VarChar(20)
+  firma_inspector  String? @db.Text
+  id_eps           Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
-  condiciones_predio condicion_del_predio[]
-  conexiones_agua    conexion_agua_predio[]
+  condiciones_predio   condicion_del_predio[]
+  conexiones_agua      conexion_agua_predio[]
   inspecciones_desague inspeccion_desague[]
 }
 
@@ -392,8 +414,8 @@ model actividad_del_predio {
 
 model georeferencia_predio {
   id_geoPredio    Int      @id @default(autoincrement())
-  latitud_predio  Decimal? @db.Decimal(10,6)
-  longitud_predio Decimal? @db.Decimal(10,6)
+  latitud_predio  Decimal? @db.Decimal(10, 6)
+  longitud_predio Decimal? @db.Decimal(10, 6)
   id_eps          Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
@@ -402,20 +424,20 @@ model georeferencia_predio {
 }
 
 model condicion_del_predio {
-  id_condicion_predio Int     @id @default(autoincrement())
+  id_condicion_predio Int      @id @default(autoincrement())
   id_ficha            Int?
   id_tPredio          Int?
   predio_habitado     Boolean?
   id_acPredio         Int?
-  evidencia_predio    String? @db.Text
+  evidencia_predio    String?  @db.Text
   id_geoPredio        Int?
   id_eps              Int?
 
-  ficha ficha? @relation(fields: [id_ficha], references: [id_ficha])
-  tipo_predio tipo_predio? @relation(fields: [id_tPredio], references: [id_tPredio])
-  actividad actividad_del_predio? @relation(fields: [id_acPredio], references: [id_acPredio])
-  georef georeferencia_predio? @relation(fields: [id_geoPredio], references: [id_geoPredio])
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  ficha       ficha?                @relation(fields: [id_ficha], references: [id_ficha])
+  tipo_predio tipo_predio?          @relation(fields: [id_tPredio], references: [id_tPredio])
+  actividad   actividad_del_predio? @relation(fields: [id_acPredio], references: [id_acPredio])
+  georef      georeferencia_predio? @relation(fields: [id_geoPredio], references: [id_geoPredio])
+  eps         eps?                  @relation(fields: [id_eps], references: [id_eps])
 
   medidores medidor_predio[]
 }
@@ -424,12 +446,12 @@ model medidor_predio {
   id_medidor_predio   Int      @id @default(autoincrement())
   id_condicion_predio Int?
   numero_medidor      String?  @db.VarChar(50)
-  lectura_medidor     Decimal? @db.Decimal(10,2)
+  lectura_medidor     Decimal? @db.Decimal(10, 2)
   evidencia_medidor   String?  @db.Text
   id_eps              Int?
 
   condicion condicion_del_predio? @relation(fields: [id_condicion_predio], references: [id_condicion_predio])
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  eps       eps?                  @relation(fields: [id_eps], references: [id_eps])
 }
 
 model ubicacion_conexion {
@@ -444,8 +466,8 @@ model ubicacion_conexion {
 
 model georeferencia_conexion {
   id_geoConexion    Int      @id @default(autoincrement())
-  latitud_conexion  Decimal? @db.Decimal(10,6)
-  longitud_conexion Decimal? @db.Decimal(10,6)
+  latitud_conexion  Decimal? @db.Decimal(10, 6)
+  longitud_conexion Decimal? @db.Decimal(10, 6)
   id_eps            Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
@@ -454,10 +476,10 @@ model georeferencia_conexion {
 }
 
 model situacion_conexion {
-  id_Sconexion       Int     @id @default(autoincrement())
-  nombre_Sconexion   String? @db.VarChar(100)
+  id_Sconexion        Int     @id @default(autoincrement())
+  nombre_Sconexion    String? @db.VarChar(100)
   evidencia_Sconexion String? @db.Text
-  id_eps             Int?
+  id_eps              Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -476,10 +498,10 @@ model estado_caja {
 }
 
 model lugar_conexion {
-  id_Lconexion       Int     @id @default(autoincrement())
-  nombre_Lconexion   String? @db.VarChar(100)
+  id_Lconexion        Int     @id @default(autoincrement())
+  nombre_Lconexion    String? @db.VarChar(100)
   evidencia_Lconexion String? @db.Text
-  id_eps             Int?
+  id_eps              Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -487,10 +509,10 @@ model lugar_conexion {
 }
 
 model datos_conexion_impedimentos {
-  id_Dconexion       Int     @id @default(autoincrement())
-  nombre_Dconexion   String? @db.VarChar(100)
+  id_Dconexion        Int     @id @default(autoincrement())
+  nombre_Dconexion    String? @db.VarChar(100)
   evidencia_Dconexion String? @db.Text
-  id_eps             Int?
+  id_eps              Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -498,36 +520,36 @@ model datos_conexion_impedimentos {
 }
 
 model conexion_agua_predio {
-  id_conexion_agua       Int     @id @default(autoincrement())
-  id_ficha               Int?
-  id_Uconexion           Int?
-  id_geoConexion         Int?
-  evidencia_conexion     String? @db.Text
-  id_Sconexion           Int?
-  id_estado_caja         Int?
-  id_Lconexion           Int?
-  material_pista         String? @db.VarChar(100)
-  evidencia_material_pista String? @db.Text
-  material_vereda        String? @db.VarChar(100)
+  id_conexion_agua          Int     @id @default(autoincrement())
+  id_ficha                  Int?
+  id_Uconexion              Int?
+  id_geoConexion            Int?
+  evidencia_conexion        String? @db.Text
+  id_Sconexion              Int?
+  id_estado_caja            Int?
+  id_Lconexion              Int?
+  material_pista            String? @db.VarChar(100)
+  evidencia_material_pista  String? @db.Text
+  material_vereda           String? @db.VarChar(100)
   evidencia_material_vereda String? @db.Text
-  id_Dconexion           Int?
-  id_eps                 Int?
+  id_Dconexion              Int?
+  id_eps                    Int?
 
-  ficha ficha? @relation(fields: [id_ficha], references: [id_ficha])
-  ubicacion ubicacion_conexion? @relation(fields: [id_Uconexion], references: [id_Uconexion])
-  georef georeferencia_conexion? @relation(fields: [id_geoConexion], references: [id_geoConexion])
-  situacion situacion_conexion? @relation(fields: [id_Sconexion], references: [id_Sconexion])
-  estado estado_caja? @relation(fields: [id_estado_caja], references: [id_estado_caja])
-  lugar lugar_conexion? @relation(fields: [id_Lconexion], references: [id_Lconexion])
-  datos datos_conexion_impedimentos? @relation(fields: [id_Dconexion], references: [id_Dconexion])
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  ficha     ficha?                       @relation(fields: [id_ficha], references: [id_ficha])
+  ubicacion ubicacion_conexion?          @relation(fields: [id_Uconexion], references: [id_Uconexion])
+  georef    georeferencia_conexion?      @relation(fields: [id_geoConexion], references: [id_geoConexion])
+  situacion situacion_conexion?          @relation(fields: [id_Sconexion], references: [id_Sconexion])
+  estado    estado_caja?                 @relation(fields: [id_estado_caja], references: [id_estado_caja])
+  lugar     lugar_conexion?              @relation(fields: [id_Lconexion], references: [id_Lconexion])
+  datos     datos_conexion_impedimentos? @relation(fields: [id_Dconexion], references: [id_Dconexion])
+  eps       eps?                         @relation(fields: [id_eps], references: [id_eps])
 }
 
 model estado_caja_desague {
-  id_Cdesague       Int     @id @default(autoincrement())
-  nombre_Cdesague   String? @db.VarChar(100)
+  id_Cdesague        Int     @id @default(autoincrement())
+  nombre_Cdesague    String? @db.VarChar(100)
   evidencia_Cdesague String? @db.Text
-  id_eps            Int?
+  id_eps             Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -535,10 +557,10 @@ model estado_caja_desague {
 }
 
 model ubicacion_conexion_desague {
-  id_UCdesague       Int     @id @default(autoincrement())
-  nombre_UCdesague   String? @db.VarChar(100)
+  id_UCdesague        Int     @id @default(autoincrement())
+  nombre_UCdesague    String? @db.VarChar(100)
   evidencia_UCdesague String? @db.Text
-  id_eps             Int?
+  id_eps              Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -547,8 +569,8 @@ model ubicacion_conexion_desague {
 
 model georreferencia_desague {
   id_geoDesague    Int      @id @default(autoincrement())
-  latitud_desague  Decimal? @db.Decimal(10,6)
-  longitud_desague Decimal? @db.Decimal(10,6)
+  latitud_desague  Decimal? @db.Decimal(10, 6)
+  longitud_desague Decimal? @db.Decimal(10, 6)
   id_eps           Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
@@ -557,10 +579,10 @@ model georreferencia_desague {
 }
 
 model uso_desague {
-  id_Udesague       Int     @id @default(autoincrement())
-  nombre_Udesague   String? @db.VarChar(100)
+  id_Udesague        Int     @id @default(autoincrement())
+  nombre_Udesague    String? @db.VarChar(100)
   evidencia_Udesague String? @db.Text
-  id_eps            Int?
+  id_eps             Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -568,7 +590,7 @@ model uso_desague {
 }
 
 model inspeccion_desague {
-  id_inspeccion_desague Int @id @default(autoincrement())
+  id_inspeccion_desague Int  @id @default(autoincrement())
   id_ficha              Int?
   id_Cdesague           Int?
   id_UCdesague          Int?
@@ -576,10 +598,10 @@ model inspeccion_desague {
   id_Udesague           Int?
   id_eps                Int?
 
-  ficha ficha? @relation(fields: [id_ficha], references: [id_ficha])
-  estado estado_caja_desague? @relation(fields: [id_Cdesague], references: [id_Cdesague])
+  ficha     ficha?                      @relation(fields: [id_ficha], references: [id_ficha])
+  estado    estado_caja_desague?        @relation(fields: [id_Cdesague], references: [id_Cdesague])
   ubicacion ubicacion_conexion_desague? @relation(fields: [id_UCdesague], references: [id_UCdesague])
-  georef georreferencia_desague? @relation(fields: [id_geoDesague], references: [id_geoDesague])
-  uso uso_desague? @relation(fields: [id_Udesague], references: [id_Udesague])
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  georef    georreferencia_desague?     @relation(fields: [id_geoDesague], references: [id_geoDesague])
+  uso       uso_desague?                @relation(fields: [id_Udesague], references: [id_Udesague])
+  eps       eps?                        @relation(fields: [id_eps], references: [id_eps])
 }
