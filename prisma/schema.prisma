@@ -368,7 +368,7 @@ model resultado_incentivo {
 
 model usuario {
   id_usuario      Int     @id @default(autoincrement())
-  codigo_usuario  Int?
+  codigo_usuario  String? @db.VarChar(20)
   dni_usuario     String? @db.VarChar(9)
   nombre_completo String? @db.VarChar(200)
   id_eps          Int?
