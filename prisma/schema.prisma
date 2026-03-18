@@ -394,6 +394,7 @@ model ficha {
   conexiones_agua      conexion_agua_predio[]
   inspecciones_desague inspeccion_desague[]
   verificados          verificado[]
+  medidor_predio       medidor_predio[]
 }
 
 model tipo_predio {
@@ -428,8 +429,7 @@ model georeferencia_predio {
 }
 
 model condicion_del_predio {
-  id_condicion_predio Int      @id @default(autoincrement())
-  id_ficha            Int?
+  id_ficha            Int      @id
   id_tPredio          Int?
   predio_habitado     Boolean?
   id_acPredio         Int?
@@ -442,19 +442,16 @@ model condicion_del_predio {
   actividad   actividad_del_predio? @relation(fields: [id_acPredio], references: [id_acPredio])
   georef      georeferencia_predio? @relation(fields: [id_geoPredio], references: [id_geoPredio])
   eps         eps?                  @relation(fields: [id_eps], references: [id_eps])
-
-  medidores medidor_predio[]
 }
 
 model medidor_predio {
-  id_medidor_predio   Int      @id @default(autoincrement())
-  id_condicion_predio Int?
+  id_ficha            Int      @id
   numero_medidor      String?  @db.VarChar(50)
   lectura_medidor     Decimal? @db.Decimal(10, 2)
   evidencia_medidor   String?  @db.Text
   id_eps              Int?
 
-  condicion condicion_del_predio? @relation(fields: [id_condicion_predio], references: [id_condicion_predio])
+  ficha     ficha?                @relation(fields: [id_ficha], references: [id_ficha])
   eps       eps?                  @relation(fields: [id_eps], references: [id_eps])
 }
 
@@ -524,8 +521,7 @@ model datos_conexion_impedimentos {
 }
 
 model conexion_agua_predio {
-  id_conexion_agua          Int     @id @default(autoincrement())
-  id_ficha                  Int?
+  id_ficha                  Int     @id
   id_Uconexion              Int?
   id_geoConexion            Int?
   evidencia_conexion        String? @db.Text
@@ -594,8 +590,7 @@ model uso_desague {
 }
 
 model inspeccion_desague {
-  id_inspeccion_desague Int  @id @default(autoincrement())
-  id_ficha              Int?
+  id_ficha              Int  @id
   id_Cdesague           Int?
   id_UCdesague          Int?
   id_geoDesague         Int?
@@ -611,7 +606,7 @@ model inspeccion_desague {
 }
 
 model verificado {
-  id_ficha    Int     @id @default(autoincrement())
+  id_ficha    Int     @id
   id_usuario  Int?
   id_eps      Int?
   informacion String? @db.VarChar(600)
