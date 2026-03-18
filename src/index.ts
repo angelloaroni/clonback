@@ -21,13 +21,21 @@ app.listen(PORT, () => {
 //todo esto es la parte del iniciar sesion, y la validacion de la información
 app.get("/login", async (req: Request, res: Response) => {
     try {
-        const { nombreUsuario, DNI } = req.body;
+        const nombreUsuario = req.query.nombreUsuario as string;
+        const DNI = req.query.DNI as string;
 
         if (nombreUsuario && DNI) {
             const usuario = await prisma.usuario.findFirst({
                 where: {
                     dni_usuario: DNI,
                     nombre_completo: nombreUsuario
+                },
+                select: {
+                    id_usuario: true,
+                    nombre_completo: true,
+                    dni_usuario: true,
+                    id_eps: true,
+                    codigo_usuario: true
                 }
             });
 
@@ -42,7 +50,10 @@ app.get("/login", async (req: Request, res: Response) => {
                 message: "Faltan datos"
             });
         }
-
+        res.status(400).send({
+            status: 400,
+            message: "Error al obtener la información del usuario"
+        })
     } catch (error) {
         console.log(error);
     }
