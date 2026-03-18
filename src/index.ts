@@ -347,6 +347,24 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
     }
 })
 
+app.post("/api/verificado", async (req: Request, res: Response) => {
+    try {
+        const { id_ficha, id_usuario, id_eps, informacion } = req.body
+        const verificado = await prisma.verificado.create({
+            data: {
+                id_ficha: id_ficha,
+                id_usuario: id_usuario,
+                id_eps: id_eps,
+                informacion: informacion
+            }
+        })
+        res.status(200).json({ message: "Verificado creado correctamente", data: verificado })
+    } catch (error) {
+        console.error("Error al obtener la ficha:", error)
+        res.status(500).json({ error: "Error interno del servidor al obtener la ficha" })
+    }
+})
+
 app.listen(PORT, () => {
     console.log(`Servidor ejecutándose en el puerto ${PORT}`)
 })
