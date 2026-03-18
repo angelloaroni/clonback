@@ -1,0 +1,8 @@
+
+GET http://localhost:5000/login
+Content-Type: application/json
+
+{
+    "nombreUsuario": "admin polk",
+    "DNI": "123456"
+}

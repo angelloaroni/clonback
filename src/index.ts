@@ -28,6 +28,11 @@ app.get("/login", async (req: Request, res: Response) => {
                 where: {
                     dni_usuario: DNI,
                     nombre_completo: nombreUsuario
+                },
+                select: {
+                    id_usuario: true,
+                    nombre_completo: true,
+                    dni_usuario: true,
                 }
             });
 
@@ -44,6 +49,10 @@ app.get("/login", async (req: Request, res: Response) => {
         }
 
     } catch (error) {
+        res.status(400).send({
+            status: 400,
+            message: "Error al iniciar sesión"
+        });
         console.log(error);
     }
 });
