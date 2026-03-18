@@ -19,7 +19,7 @@ app.listen(PORT, () => {
 })
 
 //todo esto es la parte del iniciar sesion, y la validacion de la información
-app.get("/login", async (req: Request, res: Response) => {
+app.get("/api/login", async (req: Request, res: Response) => {
     try {
         const nombreUsuario = req.query.nombreUsuario as string;
         const DNI = req.query.DNI as string;
@@ -63,9 +63,9 @@ app.get("/login", async (req: Request, res: Response) => {
     }
 });
 
-app.get("/informacionFicha", async (req: Request, res: Response) => {
+app.get("/api/informacionFicha", async (req: Request, res: Response) => {
     try {
-        const { id_eps } = req.body
+        const id_eps = Number(req.query.id_eps)
         const condicionPredio = await prisma.tipo_predio.findMany({
             where: {
                 id_eps: id_eps
@@ -74,7 +74,6 @@ app.get("/informacionFicha", async (req: Request, res: Response) => {
             select: {
                 id_tPredio: true,
                 nombre_tPredio: true,
-
             }
 
         })
@@ -86,7 +85,6 @@ app.get("/informacionFicha", async (req: Request, res: Response) => {
             select: {
                 id_acPredio: true,
                 nombre_acPredio: true,
-
             }
 
         })
@@ -163,7 +161,6 @@ app.get("/informacionFicha", async (req: Request, res: Response) => {
                 id_Udesague: true,
                 nombre_Udesague: true,
                 evidencia_Udesague: true
-
             }
 
         })
@@ -231,7 +228,7 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                     DNI_inspector,
                     firma_inspector,
                     id_eps,
-                    esCorrecto
+                    esCorrecto: true
                 }
             })
 
@@ -266,7 +263,7 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                 for (const medidor of medidores) {
                     await prisma.medidor_predio.create({
                         data: {
-                            id_condicion_predio: condicionPredio.id_condicion_predio,
+                            id_ficha: ficha.id_ficha,
                             numero_medidor: medidor.numero_medidor,
                             lectura_medidor: medidor.lectura_medidor,
                             evidencia_medidor: medidor.evidencia_medidor,
