@@ -1,8 +1,3 @@
 
-GET http://localhost:5000/login
+GET http://localhost:5000/api/login?nombreUsuario=Sebastian Diaz&DNI=123456789
 Content-Type: application/json
-
-{
-    "nombreUsuario": "admin polk",
-    "DNI": "123456"
-}

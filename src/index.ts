@@ -32,10 +32,12 @@ app.get("/api/login", async (req: Request, res: Response) => {
                 },
                 select: {
                     id_usuario: true,
-                    nombre_completo: true,
+                    codigo_usuario: true,
                     dni_usuario: true,
+                    nombre_completo: true,
                     id_eps: true,
-                    codigo_usuario: true
+                    cargo_usuario: true,
+                    firma: true
                 }
             });
 
