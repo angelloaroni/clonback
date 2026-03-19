@@ -24,44 +24,51 @@ app.get("/api/login", async (req: Request, res: Response) => {
         const nombreUsuario = req.query.nombreUsuario as string;
         const DNI = req.query.DNI as string;
 
-        if (nombreUsuario && DNI) {
-            const usuario = await prisma.usuario.findFirst({
-                where: {
-                    dni_usuario: DNI,
-                    nombre_completo: nombreUsuario
-                },
-                select: {
-                    id_usuario: true,
-                    codigo_usuario: true,
-                    dni_usuario: true,
-                    nombre_completo: true,
-                    id_eps: true,
-                    cargo_usuario: true,
-                    firma: true
-                }
-            });
-
-            res.send({
-                status: 200,
-                message: "Información correcta",
-                data: usuario
-            });
-        } else {
-            res.status(400).send({
+        if (!nombreUsuario || !DNI) {
+            return res.status(400).send({
                 status: 400,
                 message: "Faltan datos"
             });
         }
-        res.status(400).send({
-            status: 400,
-            message: "Error al obtener la información del usuario"
-        })
+
+        const usuario = await prisma.usuario.findFirst({
+            where: {
+                dni_usuario: DNI,
+                nombre_completo: nombreUsuario
+            },
+            select: {
+                id_usuario: true,
+                codigo_usuario: true,
+                dni_usuario: true,
+                nombre_completo: true,
+                id_eps: true,
+                cargo_usuario: true,
+                contrasena: true,
+                firma: true
+
+            }
+        });
+
+        if (!usuario) {
+            return res.status(401).send({
+                status: 401,
+                message: "Usuario o contraseña incorrectos"
+            });
+        }
+
+        return res.send({
+            status: 200,
+            message: "Información correcta",
+            data: usuario
+        });
+
     } catch (error) {
-        res.status(400).send({
-            status: 400,
+        console.log(error);
+
+        return res.status(500).send({
+            status: 500,
             message: "Error al iniciar sesión"
         });
-        console.log(error);
     }
 });
 
@@ -109,8 +116,7 @@ app.get("/api/informacionFicha", async (req: Request, res: Response) => {
             },
             select: {
                 id_Sconexion: true,
-                nombre_Sconexion: true,
-                evidencia_Sconexion: true,
+                nombre_Sconexion: true
             }
 
         })
@@ -122,8 +128,7 @@ app.get("/api/informacionFicha", async (req: Request, res: Response) => {
             },
             select: {
                 id_Lconexion: true,
-                nombre_Lconexion: true,
-                evidencia_Lconexion: true
+                nombre_Lconexion: true
             }
 
         })
@@ -134,8 +139,7 @@ app.get("/api/informacionFicha", async (req: Request, res: Response) => {
             },
             select: {
                 id_Dconexion: true,
-                nombre_Dconexion: true,
-                evidencia_Dconexion: true
+                nombre_Dconexion: true
 
             }
 
@@ -147,8 +151,7 @@ app.get("/api/informacionFicha", async (req: Request, res: Response) => {
             },
             select: {
                 id_UCdesague: true,
-                nombre_UCdesague: true,
-                evidencia_UCdesague: true
+                nombre_UCdesague: true
 
             }
 
@@ -161,8 +164,7 @@ app.get("/api/informacionFicha", async (req: Request, res: Response) => {
             },
             select: {
                 id_Udesague: true,
-                nombre_Udesague: true,
-                evidencia_Udesague: true
+                nombre_Udesague: true
             }
 
         })
@@ -199,26 +201,22 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
             DNI_inspector,
             firma_inspector,
             id_eps,
-            esCorrecto,
             latitud_predio,
             longitud_predio,
             id_tPredio,
             predio_habitado,
             id_acPredio,
-            evidencia_predio,
-            id_geoPredio,
             medidores,
             conexionAgua,
-            id_medidor_predio,
-            id_conexionAgua_predio,
-            id_condicion_predio,
             latitud_desague,
             longitud_desague,
             id_Cdesague,
             id_UCdesague,
             id_Udesague,
             id_usuario,
-            informacion
+            informacion,
+            evidencias
+
         } = req.body
 
         const nuevaFicha = await prisma.$transaction(async () => {
@@ -255,7 +253,6 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                     id_tPredio,
                     predio_habitado,
                     id_acPredio,
-                    evidencia_predio,
                     id_eps
                 }
             })
@@ -268,7 +265,6 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                             id_ficha: ficha.id_ficha,
                             numero_medidor: medidor.numero_medidor,
                             lectura_medidor: medidor.lectura_medidor,
-                            evidencia_medidor: medidor.evidencia_medidor,
                             id_eps
                         }
                     })
@@ -297,14 +293,11 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                             id_ficha: ficha.id_ficha,
                             id_Uconexion: conexion.id_Uconexion,
                             id_geoConexion: id_geoConexion,
-                            evidencia_conexion: conexion.evidencia_conexion,
                             id_Sconexion: conexion.id_Sconexion,
                             id_estado_caja: conexion.id_estado_caja,
                             id_Lconexion: conexion.id_Lconexion,
                             material_pista: conexion.material_pista,
-                            evidencia_material_pista: conexion.evidencia_material_pista,
                             material_vereda: conexion.material_vereda,
-                            evidencia_material_vereda: conexion.evidencia_material_vereda,
                             id_Dconexion: conexion.id_Dconexion,
                             id_eps
                         }
@@ -348,6 +341,15 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                         id_eps,
                         informacion
                     }
+                })
+            }
+
+            if (evidencias && evidencias.length > 0) {
+                await prisma.evidencia.createMany({
+                    data: evidencias.map((foto: string) => ({
+                        id_ficha: ficha.id_ficha,
+                        url_archivo: foto
+                    }))
                 })
             }
 
