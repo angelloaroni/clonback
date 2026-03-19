@@ -258,7 +258,7 @@ model evidencia {
   url_archivo     String?  @db.Text
   peso_archivo_kb Int?
   hash_integridad String?  @db.VarChar(100)
-  fecha_registro  DateTime?
+  fecha_registro  String?  @db.VarChar(90)
 
   id_ficha        Int?   
 
