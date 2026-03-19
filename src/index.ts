@@ -233,16 +233,16 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
             })
 
             // 2. Crear georeferencia_predio
-            let id_geoPredio = null;
+            let id_geoPredio = ficha.id_ficha;
 
             const geoPredio = await prisma.georeferencia_predio.create({
                 data: {
+                    id_geoPredio,
                     latitud_predio,
                     longitud_predio,
                     id_eps
                 }
-            })
-            id_geoPredio = geoPredio.id_geoPredio;
+            });
 
 
             // 3. Relacionar condicion_del_predio
@@ -274,18 +274,18 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
             // 4. Guardar conexiones de agua si vienen en el array
             if (conexionAgua && Array.isArray(conexionAgua)) {
                 for (const conexion of conexionAgua) {
-                    let id_geoConexion = null;
+                    let id_geoConexion = ficha.id_ficha;
 
                     // Si vienen coordenadas para esta conexión, crear la georeferencia_conexion
                     if (conexion.latitud_conexion !== undefined && conexion.longitud_conexion !== undefined) {
                         const geoConexion = await prisma.georeferencia_conexion.create({
                             data: {
+                                id_geoConexion,
                                 latitud_conexion: conexion.latitud_conexion,
                                 longitud_conexion: conexion.longitud_conexion,
                                 id_eps
                             }
-                        })
-                        id_geoConexion = geoConexion.id_geoConexion;
+                        });
                     }
 
                     await prisma.conexion_agua_predio.create({
@@ -306,16 +306,16 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
             }
 
             // 5. Crear georreferencia_desague y registrar inspeccion_desague
-            let id_geoDesague = null;
+            let id_geoDesague = ficha.id_ficha;
             if (latitud_desague !== undefined && longitud_desague !== undefined) {
                 const geoDesague = await prisma.georreferencia_desague.create({
                     data: {
+                        id_geoDesague,
                         latitud_desague,
                         longitud_desague,
                         id_eps
                     }
-                })
-                id_geoDesague = geoDesague.id_geoDesague;
+                });
             }
 
             // Crear la inspeccion_desague si hay al menos uno de los valores relacionados (o las coordenadas mismas)
@@ -328,18 +328,6 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                         id_geoDesague: id_geoDesague,
                         id_Udesague,
                         id_eps
-                    }
-                })
-            }
-
-            // 6. Registrar en la tabla verificado
-            if (id_usuario !== undefined) {
-                await prisma.verificado.create({
-                    data: {
-                        id_ficha: ficha.id_ficha,
-                        id_usuario,
-                        id_eps,
-                        informacion
                     }
                 })
             }
