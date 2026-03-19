@@ -33,7 +33,7 @@ app.get("/api/login", async (req: Request, res: Response) => {
 
         const usuario = await prisma.usuario.findFirst({
             where: {
-                dni_usuario: DNI,
+                contrasena: DNI,
                 nombre_completo: nombreUsuario
             },
             select: {
@@ -43,8 +43,8 @@ app.get("/api/login", async (req: Request, res: Response) => {
                 nombre_completo: true,
                 id_eps: true,
                 cargo_usuario: true,
-                contrasena: true,
-                firma: true
+                firma: true,
+                contrasena: true
 
             }
         });
