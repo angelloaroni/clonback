@@ -372,3 +372,79 @@ app.post("/api/verificado", async (req: Request, res: Response) => {
 app.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`Servidor ejecutándose en el puerto ${PORT}`)
 })
+
+//el verificador debe recibir tareas, lo estamos simulando con 3 numeros aleatorios
+app.get("/api/fichas/Verficador", async (req: Request, res: Response) => {
+    try {
+        const numbers = Array.from({ length: 3 }, () => Math.random());
+        const id_eps = Number(req.query.id_eps)
+        const fichas = await prisma.ficha.findMany({
+            where: {
+                id_eps: id_eps,
+                id_ficha: { in: numbers }
+            },
+            select: {
+                id_ficha: true,
+                nombre_inspector: true,
+                DNI_inspector: true,
+                firma_inspector: true,
+                id_eps: true,
+                id_suministro: true,
+                esCorrecto: true
+            }
+        })
+
+        
+        const condicionPredio = await prisma.condicion_del_predio.findMany({
+            where: {
+                id_ficha: { in: numbers } 
+            },
+            select: {
+                id_ficha: true,
+                id_tPredio: true,
+                predio_habitado: true,
+                id_acPredio: true,
+                id_eps: true
+            }
+        })
+
+        const conexionAguaPredio = await prisma.conexion_agua_predio.findMany({
+            where: {
+                id_ficha: { in: numbers }
+            },
+            select: {
+                id_ficha: true,
+                id_Uconexion: true,
+                id_geoConexion: true,
+                id_Sconexion: true,
+                id_estado_caja: true,
+                id_Lconexion: true,
+                material_pista: true,
+                material_vereda: true,
+                id_Dconexion: true,
+                id_eps: true
+            }
+        })
+
+        const conexionDesaguePredio = await prisma.inspeccion_desague.findMany({
+            where: {
+                id_ficha: { in: numbers }
+            },
+            select: {
+                id_ficha: true,
+                id_Cdesague: true,
+                id_UCdesague: true,
+                id_geoDesague: true,
+                id_Udesague: true,
+                id_eps: true
+            }
+        })
+        
+
+        res.json({ fichas, condicionPredio, conexionAguaPredio, conexionDesaguePredio })
+
+    } catch (error) {
+        console.error("Error al obtener las fichas para el verificador:", error)
+        res.status(500).json({ error: "Error interno del servidor al obtener las fichas para el verificador" })
+    }
+})
