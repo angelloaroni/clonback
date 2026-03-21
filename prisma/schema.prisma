@@ -137,6 +137,7 @@ model suministro {
   conexiones_desague conexion_desague[]
   medidores          medidor[]
   ordenTrabajos      orden_trabajo[]
+  fichas             ficha[]
 }
 
 model conexion_agua {
@@ -251,16 +252,16 @@ model ejecucion {
 }
 
 model evidencia {
-  id_evidencia    Int      @id @default(autoincrement())
+  id_evidencia Int @id @default(autoincrement())
 
   id_ejecucion    Int?
-  tipo_evidencia  String?  @db.VarChar(50)
-  url_archivo     String?  @db.Text
+  tipo_evidencia  String? @db.VarChar(50)
+  url_archivo     String? @db.Text
   peso_archivo_kb Int?
-  hash_integridad String?  @db.VarChar(100)
-  fecha_registro  String?  @db.VarChar(90)
+  hash_integridad String? @db.VarChar(100)
+  fecha_registro  String? @db.VarChar(90)
 
-  id_ficha        Int?   
+  id_ficha Int?
 
   ejecucion ejecucion? @relation(fields: [id_ejecucion], references: [id_ejecucion])
 
@@ -393,8 +394,10 @@ model ficha {
   firma_inspector  String?  @db.Text
   id_eps           Int?
   esCorrecto       Boolean?
+  id_suministro    Int?
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  suministro suministro? @relation(fields: [id_suministro], references: [id_suministro])
+  eps        eps?        @relation(fields: [id_eps], references: [id_eps])
 
   condiciones_predio   condicion_del_predio[]
   conexiones_agua      conexion_agua_predio[]
@@ -403,10 +406,6 @@ model ficha {
   medidor_predio       medidor_predio[]
   evidencias           evidencia[]
 }
-
-
-
-
 
 model tipo_predio {
   id_tPredio     Int     @id @default(autoincrement())
@@ -440,12 +439,12 @@ model georeferencia_predio {
 }
 
 model condicion_del_predio {
-  id_ficha            Int      @id
-  id_tPredio          Int?
-  predio_habitado     Boolean?
-  id_acPredio         Int?
-  id_geoPredio        Int?
-  id_eps              Int?
+  id_ficha        Int      @id
+  id_tPredio      Int?
+  predio_habitado Boolean?
+  id_acPredio     Int?
+  id_geoPredio    Int?
+  id_eps          Int?
 
   ficha       ficha?                @relation(fields: [id_ficha], references: [id_ficha])
   tipo_predio tipo_predio?          @relation(fields: [id_tPredio], references: [id_tPredio])
@@ -455,13 +454,13 @@ model condicion_del_predio {
 }
 
 model medidor_predio {
-  id_ficha            Int      @id
-  numero_medidor      String?  @db.VarChar(50)
-  lectura_medidor     Decimal? @db.Decimal(10, 2)
-  id_eps              Int?
+  id_ficha        Int      @id
+  numero_medidor  String?  @db.VarChar(50)
+  lectura_medidor Decimal? @db.Decimal(10, 2)
+  id_eps          Int?
 
-  ficha     ficha?                @relation(fields: [id_ficha], references: [id_ficha])
-  eps       eps?                  @relation(fields: [id_eps], references: [id_eps])
+  ficha ficha? @relation(fields: [id_ficha], references: [id_ficha])
+  eps   eps?   @relation(fields: [id_eps], references: [id_eps])
 }
 
 model ubicacion_conexion {
@@ -486,9 +485,9 @@ model georeferencia_conexion {
 }
 
 model situacion_conexion {
-  id_Sconexion        Int     @id @default(autoincrement())
-  nombre_Sconexion    String? @db.VarChar(100)
-  id_eps              Int?
+  id_Sconexion     Int     @id @default(autoincrement())
+  nombre_Sconexion String? @db.VarChar(100)
+  id_eps           Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -507,9 +506,9 @@ model estado_caja {
 }
 
 model lugar_conexion {
-  id_Lconexion        Int     @id @default(autoincrement())
-  nombre_Lconexion    String? @db.VarChar(100)
-  id_eps              Int?
+  id_Lconexion     Int     @id @default(autoincrement())
+  nombre_Lconexion String? @db.VarChar(100)
+  id_eps           Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -517,9 +516,9 @@ model lugar_conexion {
 }
 
 model datos_conexion_impedimentos {
-  id_Dconexion        Int     @id @default(autoincrement())
-  nombre_Dconexion    String? @db.VarChar(100)
-  id_eps              Int?
+  id_Dconexion     Int     @id @default(autoincrement())
+  nombre_Dconexion String? @db.VarChar(100)
+  id_eps           Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -527,16 +526,16 @@ model datos_conexion_impedimentos {
 }
 
 model conexion_agua_predio {
-  id_ficha                  Int     @id
-  id_Uconexion              Int?
-  id_geoConexion            Int?
-  id_Sconexion              Int?
-  id_estado_caja            Int?
-  id_Lconexion              Int?
-  material_pista            String? @db.VarChar(100)
-  material_vereda           String? @db.VarChar(100)
-  id_Dconexion              Int?
-  id_eps                    Int?
+  id_ficha        Int     @id
+  id_Uconexion    Int?
+  id_geoConexion  Int?
+  id_Sconexion    Int?
+  id_estado_caja  Int?
+  id_Lconexion    Int?
+  material_pista  String? @db.VarChar(100)
+  material_vereda String? @db.VarChar(100)
+  id_Dconexion    Int?
+  id_eps          Int?
 
   ficha     ficha?                       @relation(fields: [id_ficha], references: [id_ficha])
   ubicacion ubicacion_conexion?          @relation(fields: [id_Uconexion], references: [id_Uconexion])
@@ -549,9 +548,9 @@ model conexion_agua_predio {
 }
 
 model estado_caja_desague {
-  id_Cdesague        Int     @id @default(autoincrement())
-  nombre_Cdesague    String? @db.VarChar(100)
-  id_eps             Int?
+  id_Cdesague     Int     @id @default(autoincrement())
+  nombre_Cdesague String? @db.VarChar(100)
+  id_eps          Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -559,9 +558,9 @@ model estado_caja_desague {
 }
 
 model ubicacion_conexion_desague {
-  id_UCdesague        Int     @id @default(autoincrement())
-  nombre_UCdesague    String? @db.VarChar(100)
-  id_eps              Int?
+  id_UCdesague     Int     @id @default(autoincrement())
+  nombre_UCdesague String? @db.VarChar(100)
+  id_eps           Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -580,9 +579,9 @@ model georreferencia_desague {
 }
 
 model uso_desague {
-  id_Udesague        Int     @id @default(autoincrement())
-  nombre_Udesague    String? @db.VarChar(100)
-  id_eps             Int?
+  id_Udesague     Int     @id @default(autoincrement())
+  nombre_Udesague String? @db.VarChar(100)
+  id_eps          Int?
 
   eps eps? @relation(fields: [id_eps], references: [id_eps])
 
@@ -590,12 +589,12 @@ model uso_desague {
 }
 
 model inspeccion_desague {
-  id_ficha              Int  @id
-  id_Cdesague           Int?
-  id_UCdesague          Int?
-  id_geoDesague         Int?
-  id_Udesague           Int?
-  id_eps                Int?
+  id_ficha      Int  @id
+  id_Cdesague   Int?
+  id_UCdesague  Int?
+  id_geoDesague Int?
+  id_Udesague   Int?
+  id_eps        Int?
 
   ficha     ficha?                      @relation(fields: [id_ficha], references: [id_ficha])
   estado    estado_caja_desague?        @relation(fields: [id_Cdesague], references: [id_Cdesague])

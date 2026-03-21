@@ -369,6 +369,6 @@ app.post("/api/verificado", async (req: Request, res: Response) => {
     }
 })
 
-app.listen(PORT, () => {
+app.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`Servidor ejecutándose en el puerto ${PORT}`)
 })
