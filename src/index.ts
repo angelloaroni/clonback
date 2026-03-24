@@ -196,101 +196,80 @@ app.get("/api/informacionFicha", async (req: Request, res: Response) => {
 app.post("/api/fichas", async (req: Request, res: Response) => {
     try {
         const {
-            nombre_inspector,
-            id_inspector,
-            DNI_inspector,
-            firma_inspector,
-            id_eps,
-            latitud_predio,
-            longitud_predio,
-            id_tPredio,
-            predio_habitado,
-            id_acPredio,
+            ficha,
+            condicion_del_predio,
+            georeferencia_predio,
+            conexion_agua,
+            inspeccion_desague,
             medidores,
-            conexionAgua,
-            latitud_desague,
-            longitud_desague,
-            id_Cdesague,
-            id_UCdesague,
-            id_Udesague,
-            id_usuario,
-            informacion,
             evidencias
-
         } = req.body
-
         const nuevaFicha = await prisma.$transaction(async () => {
             // 1. Crear Ficha
-            const ficha = await prisma.ficha.create({
+            const fichaCreada = await prisma.ficha.create({
                 data: {
-                    nombre_inspector,
-                    id_inspector,
-                    DNI_inspector,
-                    firma_inspector,
-                    id_eps,
+                    nombre_inspector: ficha.nombre_inspector,
+                    id_inspector: ficha.id_inspector,
+                    DNI_inspector: ficha.DNI_inspector,
+                    firma_inspector: ficha.firma_inspector,
+                    id_eps: ficha.id_eps,
                     esCorrecto: true
                 }
             })
-
+            const idFicha = ficha.id_ficha;
             // 2. Crear georeferencia_predio
-            let id_geoPredio = ficha.id_ficha;
-
             const geoPredio = await prisma.georeferencia_predio.create({
                 data: {
-                    id_geoPredio,
-                    latitud_predio,
-                    longitud_predio,
-                    id_eps
+                    latitud_predio: georeferencia_predio.latitud_predio,
+                    longitud_predio: georeferencia_predio.longitud_predio,
+                    id_eps: ficha.id_eps
                 }
             });
 
+            const id_geoPredio = geoPredio.id_geoPredio;
 
             // 3. Relacionar condicion_del_predio
             const condicionPredio = await prisma.condicion_del_predio.create({
                 data: {
-                    id_ficha: ficha.id_ficha,
+                    id_ficha: idFicha,
                     id_geoPredio: id_geoPredio,
-                    id_tPredio,
-                    predio_habitado,
-                    id_acPredio,
-                    id_eps
+                    id_tPredio: condicion_del_predio.id_tPredio,
+                    predio_habitado: condicion_del_predio.predio_habitado,
+                    id_acPredio: condicion_del_predio.id_acPredio,
+                    id_eps: ficha.id_eps
                 }
             })
-
             // Guardar medidores si vienen en el array
             if (medidores && Array.isArray(medidores)) {
                 for (const medidor of medidores) {
                     await prisma.medidor_predio.create({
                         data: {
-                            id_ficha: ficha.id_ficha,
+                            id_ficha: idFicha,
                             numero_medidor: medidor.numero_medidor,
                             lectura_medidor: medidor.lectura_medidor,
-                            id_eps
+                            id_eps: ficha.id_eps
                         }
                     })
                 }
             }
-
             // 4. Guardar conexiones de agua si vienen en el array
-            if (conexionAgua && Array.isArray(conexionAgua)) {
-                for (const conexion of conexionAgua) {
-                    let id_geoConexion = ficha.id_ficha;
-
+            if (conexion_agua && Array.isArray(conexion_agua)) {
+                for (const conexion of conexion_agua) {
+                    let id_geoConexion = null;
                     // Si vienen coordenadas para esta conexión, crear la georeferencia_conexion
                     if (conexion.latitud_conexion !== undefined && conexion.longitud_conexion !== undefined) {
                         const geoConexion = await prisma.georeferencia_conexion.create({
                             data: {
-                                id_geoConexion,
                                 latitud_conexion: conexion.latitud_conexion,
                                 longitud_conexion: conexion.longitud_conexion,
-                                id_eps
+                                id_eps: ficha.id_eps
                             }
                         });
+                        id_geoConexion = geoConexion.id_geoConexion;
                     }
-
                     await prisma.conexion_agua_predio.create({
                         data: {
-                            id_ficha: ficha.id_ficha,
+                            id_ficha: idFicha,
                             id_Uconexion: conexion.id_Uconexion,
                             id_geoConexion: id_geoConexion,
                             id_Sconexion: conexion.id_Sconexion,
@@ -299,51 +278,47 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                             material_pista: conexion.material_pista,
                             material_vereda: conexion.material_vereda,
                             id_Dconexion: conexion.id_Dconexion,
-                            id_eps
+                            id_eps: ficha.id_eps
                         }
                     })
                 }
             }
-
             // 5. Crear georreferencia_desague y registrar inspeccion_desague
-            let id_geoDesague = ficha.id_ficha;
-            if (latitud_desague !== undefined && longitud_desague !== undefined) {
+            let id_geoDesague = null;
+            if (inspeccion_desague.latitud_desague !== undefined && inspeccion_desague.longitud_desague !== undefined) {
                 const geoDesague = await prisma.georreferencia_desague.create({
                     data: {
-                        id_geoDesague,
-                        latitud_desague,
-                        longitud_desague,
-                        id_eps
+                        latitud_desague: inspeccion_desague.latitud_desague,
+                        longitud_desague: inspeccion_desague.longitud_desague,
+                        id_eps: ficha.id_eps
                     }
                 });
+                id_geoDesague = geoDesague.id_geoDesague;
             }
-
             // Crear la inspeccion_desague si hay al menos uno de los valores relacionados (o las coordenadas mismas)
-            if (id_Cdesague || id_UCdesague || id_Udesague || id_geoDesague) {
+            if (inspeccion_desague.id_Cdesague || inspeccion_desague.id_UCdesague || inspeccion_desague.id_Udesague || id_geoDesague) {
                 await prisma.inspeccion_desague.create({
                     data: {
-                        id_ficha: ficha.id_ficha,
-                        id_Cdesague,
-                        id_UCdesague,
+                        id_ficha: idFicha,
+                        id_Cdesague: inspeccion_desague.id_Cdesague,
+                        id_UCdesague: inspeccion_desague.id_UCdesague,
                         id_geoDesague: id_geoDesague,
-                        id_Udesague,
-                        id_eps
+                        id_Udesague: inspeccion_desague.id_Udesague,
+                        id_eps: ficha.id_eps
                     }
                 })
             }
-
             if (evidencias && evidencias.length > 0) {
                 await prisma.evidencia.createMany({
                     data: evidencias.map((foto: string) => ({
-                        id_ficha: ficha.id_ficha,
-                        url_archivo: foto
+                        id_ficha: idFicha,
+                        url_archivo: foto,
+                        id_eps: ficha.id_eps
                     }))
                 })
             }
-
-            return ficha
+            return fichaCreada
         })
-
         return res.status(201).json({ message: "Ficha creada correctamente", data: nuevaFicha })
     } catch (error) {
         console.error("Error al crear la ficha:", error)
@@ -394,10 +369,10 @@ app.get("/api/fichas/Verficador", async (req: Request, res: Response) => {
             }
         })
 
-        
+
         const condicionPredio = await prisma.condicion_del_predio.findMany({
             where: {
-                id_ficha: { in: numbers } 
+                id_ficha: { in: numbers }
             },
             select: {
                 id_ficha: true,
@@ -439,7 +414,7 @@ app.get("/api/fichas/Verficador", async (req: Request, res: Response) => {
                 id_eps: true
             }
         })
-        
+
 
         res.json({ fichas, condicionPredio, conexionAguaPredio, conexionDesaguePredio })
 
