@@ -57,31 +57,39 @@ model eps {
   pais   pais?   @relation(fields: [id_pais], references: [id_pais])
   region region? @relation(fields: [id_region], references: [id_region])
 
-  localidades               localidad[]
-  rutas                     ruta[]
-  suministros               suministro[]
-  ordenTrabajos             orden_trabajo[]
-  indicadors                indicador[]
-  usuarios                  usuario[]
-  fichas                    ficha[]
-  tipoPredios               tipo_predio[]
-  actividadDelPredios       actividad_del_predio[]
-  georeferenciaPredios      georeferencia_predio[]
-  condicionDelPredios       condicion_del_predio[]
-  medidorPredios            medidor_predio[]
-  ubicacionConexions        ubicacion_conexion[]
-  georeferenciaConexions    georeferencia_conexion[]
-  situacionConexions        situacion_conexion[]
-  estadoCajas               estado_caja[]
-  lugarConexions            lugar_conexion[]
-  datosConexionImpedimentos datos_conexion_impedimentos[]
-  conexionAguaPredios       conexion_agua_predio[]
-  estadoCajaDesagues        estado_caja_desague[]
-  ubicacionConexionDesagues ubicacion_conexion_desague[]
-  georreferenciaDesagues    georreferencia_desague[]
-  usoDesagues               uso_desague[]
-  inspeccionDesagues        inspeccion_desague[]
-  verificados               verificado[]
+  localidades                  localidad[]
+  rutas                        ruta[]
+  suministros                  suministro[]
+  ordenTrabajos                orden_trabajo[]
+  indicadors                   indicador[]
+  usuarios                     usuario[]
+  fichas                       ficha[]
+  tipoPredios                  tipo_predio[]
+  actividadDelPredios          actividad_del_predio[]
+  georeferenciaPredios         georeferencia_predio[]
+  condicionDelPredios          condicion_del_predio[]
+  medidorPredios               medidor_predio[]
+  ubicacionConexions           ubicacion_conexion[]
+  georeferenciaConexions       georeferencia_conexion[]
+  situacionConexions           situacion_conexion[]
+  estadoCajas                  estado_caja[]
+  lugarConexions               lugar_conexion[]
+  datosConexionImpedimentos    datos_conexion_impedimentos[]
+  conexionAguaPredios          conexion_agua_predio[]
+  estadoCajaDesagues           estado_caja_desague[]
+  ubicacionConexionDesagues    ubicacion_conexion_desague[]
+  georreferenciaDesagues       georreferencia_desague[]
+  usoDesagues                  uso_desague[]
+  inspeccionDesagues           inspeccion_desague[]
+  verificados                  verificado[]
+  tipoPredioEps                tipo_predio_eps[]
+  actividadDelPredioEps        actividad_del_predio_eps[]
+  ubicacionConexionEps         ubicacion_conexion_eps[]
+  situacionConexionEps         situacion_conexion_eps[]
+  lugarConexionEps             lugar_conexion_eps[]
+  datosConexionImpedimentosEps datos_conexion_impedimentos_eps[]
+  ubicacionConexionDesagueEps  ubicacion_conexion_desague_eps[]
+  usoDesagueEps                uso_desague_eps[]
 }
 
 model localidad {
@@ -408,23 +416,40 @@ model ficha {
 }
 
 model tipo_predio {
-  id_tPredio     Int     @id @default(autoincrement())
-  nombre_tPredio String? @db.VarChar(100)
-  id_eps         Int?
+  id_tPredio     Int                    @id @default(autoincrement())
+  nombre_tPredio String?                @db.VarChar(100)
+  condiciones    condicion_del_predio[]
+  eps            eps?                   @relation(fields: [epsId_eps], references: [id_eps])
+  epsId_eps      Int?
+  tipoPredioEps  tipo_predio_eps[]
+}
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+model tipo_predio_eps {
+  id_tPredio  Int
+  id_eps      Int
+  tipo_predio tipo_predio? @relation(fields: [id_tPredio], references: [id_tPredio])
+  eps         eps?         @relation(fields: [id_eps], references: [id_eps])
 
-  condiciones condicion_del_predio[]
+  @@id([id_tPredio, id_eps])
 }
 
 model actividad_del_predio {
   id_acPredio     Int     @id @default(autoincrement())
   nombre_acPredio String? @db.VarChar(100)
-  id_eps          Int?
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  condiciones           condicion_del_predio[]
+  eps                   eps?                       @relation(fields: [epsId_eps], references: [id_eps])
+  epsId_eps             Int?
+  actividadDelPredioEps actividad_del_predio_eps[]
+}
 
-  condiciones condicion_del_predio[]
+model actividad_del_predio_eps {
+  id_acPredio          Int
+  id_eps               Int
+  actividad_del_predio actividad_del_predio? @relation(fields: [id_acPredio], references: [id_acPredio])
+  eps                  eps?                  @relation(fields: [id_eps], references: [id_eps])
+
+  @@id([id_acPredio, id_eps])
 }
 
 model georeferencia_predio {
@@ -466,11 +491,20 @@ model medidor_predio {
 model ubicacion_conexion {
   id_Uconexion     Int     @id @default(autoincrement())
   nombre_Uconexion String? @db.VarChar(100)
-  id_eps           Int?
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  conexiones           conexion_agua_predio[]
+  eps                  eps?                     @relation(fields: [epsId_eps], references: [id_eps])
+  epsId_eps            Int?
+  ubicacionConexionEps ubicacion_conexion_eps[]
+}
 
-  conexiones conexion_agua_predio[]
+model ubicacion_conexion_eps {
+  id_Uconexion       Int
+  id_eps             Int
+  ubicacion_conexion ubicacion_conexion? @relation(fields: [id_Uconexion], references: [id_Uconexion])
+  eps                eps?                @relation(fields: [id_eps], references: [id_eps])
+
+  @@id([id_Uconexion, id_eps])
 }
 
 model georeferencia_conexion {
@@ -487,11 +521,20 @@ model georeferencia_conexion {
 model situacion_conexion {
   id_Sconexion     Int     @id @default(autoincrement())
   nombre_Sconexion String? @db.VarChar(100)
-  id_eps           Int?
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  conexiones           conexion_agua_predio[]
+  eps                  eps?                     @relation(fields: [epsId_eps], references: [id_eps])
+  epsId_eps            Int?
+  situacionConexionEps situacion_conexion_eps[]
+}
 
-  conexiones conexion_agua_predio[]
+model situacion_conexion_eps {
+  id_Sconexion       Int
+  id_eps             Int
+  situacion_conexion situacion_conexion? @relation(fields: [id_Sconexion], references: [id_Sconexion])
+  eps                eps?                @relation(fields: [id_eps], references: [id_eps])
+
+  @@id([id_Sconexion, id_eps])
 }
 
 model estado_caja {
@@ -508,21 +551,39 @@ model estado_caja {
 model lugar_conexion {
   id_Lconexion     Int     @id @default(autoincrement())
   nombre_Lconexion String? @db.VarChar(100)
-  id_eps           Int?
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  conexiones       conexion_agua_predio[]
+  eps              eps?                   @relation(fields: [epsId_eps], references: [id_eps])
+  epsId_eps        Int?
+  lugarConexionEps lugar_conexion_eps[]
+}
 
-  conexiones conexion_agua_predio[]
+model lugar_conexion_eps {
+  id_Lconexion   Int
+  id_eps         Int
+  lugar_conexion lugar_conexion? @relation(fields: [id_Lconexion], references: [id_Lconexion])
+  eps            eps?            @relation(fields: [id_eps], references: [id_eps])
+
+  @@id([id_Lconexion, id_eps])
 }
 
 model datos_conexion_impedimentos {
   id_Dconexion     Int     @id @default(autoincrement())
   nombre_Dconexion String? @db.VarChar(100)
-  id_eps           Int?
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  conexiones                   conexion_agua_predio[]
+  eps                          eps?                              @relation(fields: [epsId_eps], references: [id_eps])
+  epsId_eps                    Int?
+  datosConexionImpedimentosEps datos_conexion_impedimentos_eps[]
+}
 
-  conexiones conexion_agua_predio[]
+model datos_conexion_impedimentos_eps {
+  id_Dconexion                Int
+  id_eps                      Int
+  datos_conexion_impedimentos datos_conexion_impedimentos? @relation(fields: [id_Dconexion], references: [id_Dconexion])
+  eps                         eps?                         @relation(fields: [id_eps], references: [id_eps])
+
+  @@id([id_Dconexion, id_eps])
 }
 
 model conexion_agua_predio {
@@ -562,9 +623,19 @@ model ubicacion_conexion_desague {
   nombre_UCdesague String? @db.VarChar(100)
   id_eps           Int?
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+  eps                         eps?                             @relation(fields: [epsId_eps], references: [id_eps])
+  epsId_eps                   Int?
+  ubicacionConexionDesagueEps ubicacion_conexion_desague_eps[]
+  inspeccionDesagues          inspeccion_desague[]
+}
 
-  inspecciones inspeccion_desague[]
+model ubicacion_conexion_desague_eps {
+  id_UCdesague               Int
+  id_eps                     Int
+  ubicacion_conexion_desague ubicacion_conexion_desague? @relation(fields: [id_UCdesague], references: [id_UCdesague])
+  eps                        eps?                        @relation(fields: [id_eps], references: [id_eps])
+
+  @@id([id_UCdesague, id_eps])
 }
 
 model georreferencia_desague {
@@ -579,13 +650,21 @@ model georreferencia_desague {
 }
 
 model uso_desague {
-  id_Udesague     Int     @id @default(autoincrement())
-  nombre_Udesague String? @db.VarChar(100)
-  id_eps          Int?
+  id_Udesague     Int                  @id @default(autoincrement())
+  nombre_Udesague String?              @db.VarChar(100)
+  inspecciones    inspeccion_desague[]
+  eps             eps?                 @relation(fields: [epsId_eps], references: [id_eps])
+  epsId_eps       Int?
+  usoDesagueEps   uso_desague_eps[]
+}
 
-  eps eps? @relation(fields: [id_eps], references: [id_eps])
+model uso_desague_eps {
+  id_Udesague Int
+  id_eps      Int
+  uso_desague uso_desague? @relation(fields: [id_Udesague], references: [id_Udesague])
+  eps         eps?         @relation(fields: [id_eps], references: [id_eps])
 
-  inspecciones inspeccion_desague[]
+  @@id([id_Udesague, id_eps])
 }
 
 model inspeccion_desague {
@@ -614,3 +693,4 @@ model verificado {
   usuario usuario? @relation(fields: [id_usuario], references: [id_usuario])
   eps     eps?     @relation(fields: [id_eps], references: [id_eps])
 }
+
