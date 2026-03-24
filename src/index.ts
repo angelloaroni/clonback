@@ -74,102 +74,121 @@ app.get("/api/login", async (req: Request, res: Response) => {
 
 app.get("/api/informacionFicha", async (req: Request, res: Response) => {
     try {
-        const id_eps = Number(req.query.id_eps)
+        const id_eps = Number(req.query.id_eps);
+
         const condicionPredio = await prisma.tipo_predio.findMany({
             where: {
-                id_eps: id_eps
-
+                tipoPredioEps: {
+                    some: {
+                        id_eps: id_eps
+                    }
+                }
             },
             select: {
                 id_tPredio: true,
                 nombre_tPredio: true,
             }
+        });
 
-        })
         const actividadPredio = await prisma.actividad_del_predio.findMany({
             where: {
-                id_eps: id_eps
-
+                actividadDelPredioEps: {
+                    some: {
+                        id_eps: id_eps
+                    }
+                }
             },
             select: {
                 id_acPredio: true,
                 nombre_acPredio: true,
             }
+        });
 
-        })
         const ubicacionConexionAgua = await prisma.ubicacion_conexion.findMany({
             where: {
-                id_eps: id_eps
-
+                ubicacionConexionEps: {
+                    some: {
+                        id_eps: id_eps
+                    }
+                }
             },
             select: {
                 id_Uconexion: true,
                 nombre_Uconexion: true,
-
             }
+        });
 
-        })
         const situacionConexionAgua = await prisma.situacion_conexion.findMany({
             where: {
-                id_eps: id_eps
-
+                situacionConexionEps: {
+                    some: {
+                        id_eps: id_eps
+                    }
+                }
             },
             select: {
                 id_Sconexion: true,
                 nombre_Sconexion: true
             }
-
-        })
+        });
 
         const lugarConexion = await prisma.lugar_conexion.findMany({
             where: {
-                id_eps: id_eps
-
+                lugarConexionEps: {
+                    some: {
+                        id_eps: id_eps
+                    }
+                }
             },
             select: {
                 id_Lconexion: true,
                 nombre_Lconexion: true
             }
+        });
 
-        })
         const datosConexionImpedimentos = await prisma.datos_conexion_impedimentos.findMany({
             where: {
-                id_eps: id_eps
-
+                datosConexionImpedimentosEps: {
+                    some: {
+                        id_eps: id_eps
+                    }
+                }
             },
             select: {
                 id_Dconexion: true,
                 nombre_Dconexion: true
-
             }
+        });
 
-        })
         const ubicacionConexionDesague = await prisma.ubicacion_conexion_desague.findMany({
             where: {
-                id_eps: id_eps
-
+                ubicacionConexionDesagueEps: {
+                    some: {
+                        id_eps: id_eps
+                    }
+                }
             },
             select: {
                 id_UCdesague: true,
                 nombre_UCdesague: true
-
             }
-
-        })
+        });
 
         const usoDesague = await prisma.uso_desague.findMany({
             where: {
-                id_eps: id_eps
-
+                usoDesagueEps: {
+                    some: {
+                        id_eps: id_eps
+                    }
+                }
             },
             select: {
                 id_Udesague: true,
                 nombre_Udesague: true
             }
+        });
 
-        })
-        res.send({
-            status: 200,
+        return res.status(200).json({
             message: "Información enviada con éxito",
             data: {
                 condicionPredio,
@@ -181,16 +200,14 @@ app.get("/api/informacionFicha", async (req: Request, res: Response) => {
                 ubicacionConexionDesague,
                 usoDesague
             }
+        });
 
-        })
+    } catch (error) {
+        console.error("Error al obtener la información de la ficha:", error);
+        return res.status(500).json({
+            error: "Error interno del servidor"
+        });
     }
-
-    catch (error) {
-        console.log("Error al obtener la información de la ficha");
-        console.log(error);
-    }
-
-
 });
 
 app.post("/api/fichas", async (req: Request, res: Response) => {
