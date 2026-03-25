@@ -233,7 +233,7 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                     esCorrecto: true
                 }
             })
-            const idFicha = ficha.id_ficha;
+            const idFicha = fichaCreada.id_ficha;
             // 2. Crear georeferencia_predio
             const geoPredio = await prisma.georeferencia_predio.create({
                 data: {
