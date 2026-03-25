@@ -405,6 +405,7 @@ model ficha {
   verificados          verificado[]
   medidor_predio       medidor_predio[]
   evidencias           evidencia[]
+  otros                otro[]
 }
 
 model tipo_predio {
@@ -667,4 +668,13 @@ model verificado {
   ficha   ficha?   @relation(fields: [id_ficha], references: [id_ficha])
   usuario usuario? @relation(fields: [id_usuario], references: [id_usuario])
   eps     eps?     @relation(fields: [id_eps], references: [id_eps])
+}
+
+model otro {
+  id_otro    Int    @id @default(autoincrement())
+  tipo_otro  String @db.VarChar(100)
+  texto_otro String @db.VarChar(100)
+  id_ficha   Int
+
+  ficha ficha? @relation(fields: [id_ficha], references: [id_ficha])
 }
