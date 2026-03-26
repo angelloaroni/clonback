@@ -3,6 +3,10 @@ import dotenv from "dotenv"
 import bodyParser from "body-parser"
 import cors from "cors"
 import { PrismaClient } from "./generated/prisma"
+// IMPORTS CAMARA
+import multer from "multer"
+import path from "path"
+import fs from "fs"
 
 dotenv.config()
 
@@ -71,6 +75,39 @@ app.get("/api/login", async (req: Request, res: Response) => {
         });
     }
 });
+// CAMBIOS CAMARA *******
+const carpetaDestino = "D:/6 TRABAJO/EVIDENCIA"
+
+if (!fs.existsSync(carpetaDestino)) {
+    fs.mkdirSync(carpetaDestino, { recursive: true })
+}
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, carpetaDestino)
+    },
+    filename: function (req, file, cb) {
+        cb(null, file.originalname)
+    }
+})
+
+const upload = multer({ storage: storage })
+
+app.post("/api/upload", upload.single("foto"), (req: Request, res: Response) => {
+    try {
+        return res.status(200).json({
+            message: "Imagen guardada en PC",
+            file: req.file
+        })
+    } catch (error) {
+        console.error(error)
+        return res.status(500).json({
+            error: "Error al subir imagen"
+        })
+    }
+})
+
+// ***************
 
 app.get("/api/informacionFicha", async (req: Request, res: Response) => {
     try {
