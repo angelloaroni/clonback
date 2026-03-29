@@ -178,6 +178,7 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                     DNI_inspector:    ficha.DNI_inspector,
                     firma_inspector:  ficha.firma_inspector,
                     id_eps:           ficha.id_eps,
+                    id_suministro:    ficha.id_suministro,
                     esCorrecto:       true
                 }
             })
