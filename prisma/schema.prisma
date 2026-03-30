@@ -468,7 +468,9 @@ model condicion_del_predio {
 }
 
 model medidor_predio {
-  id_ficha        Int      @id
+  id_medidorP     Int      @id @default(autoincrement())
+  id_ficha        Int?
+  tipo_medidor    String?  @db.VarChar(50)      
   numero_medidor  String?  @db.VarChar(50)
   lectura_medidor Decimal? @db.Decimal(10, 2)
   id_eps          Int?

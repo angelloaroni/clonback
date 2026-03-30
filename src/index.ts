@@ -381,48 +381,10 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
             }
         })
 
-        const data = fichasSinVerificar.map(f => ({
-            id_ficha:         f.id_ficha,
-            nombre_inspector: f.nombre_inspector,
-            DNI_inspector:    f.DNI_inspector,
-            id_eps:           f.id_eps,
-            condicion_predio: f.condiciones_predio[0] ? {
-                id_tPredio:      f.condiciones_predio[0].id_tPredio,
-                nombre_tPredio:  f.condiciones_predio[0].tipo_predio?.nombre_tPredio  ?? null,
-                predio_habitado: f.condiciones_predio[0].predio_habitado,
-                id_acPredio:     f.condiciones_predio[0].id_acPredio,
-                nombre_acPredio: f.condiciones_predio[0].actividad?.nombre_acPredio   ?? null
-            } : null,
-            conexion_agua: f.conexiones_agua[0] ? {
-                id_Uconexion:      f.conexiones_agua[0].id_Uconexion,
-                nombre_Uconexion:  f.conexiones_agua[0].ubicacion?.nombre_Uconexion  ?? null,
-                id_Sconexion:      f.conexiones_agua[0].id_Sconexion,
-                nombre_Sconexion:  f.conexiones_agua[0].situacion?.nombre_Sconexion  ?? null,
-                id_Lconexion:      f.conexiones_agua[0].id_Lconexion,
-                nombre_Lconexion:  f.conexiones_agua[0].lugar?.nombre_Lconexion      ?? null,
-                id_Dconexion:      f.conexiones_agua[0].id_Dconexion,
-                nombre_Dconexion:  f.conexiones_agua[0].datos?.nombre_Dconexion      ?? null,
-                material_pista:    f.conexiones_agua[0].material_pista,
-                material_vereda:   f.conexiones_agua[0].material_vereda
-            } : null,
-            inspeccion_desague: f.inspecciones_desague[0] ? {
-                id_UCdesague:     f.inspecciones_desague[0].id_UCdesague,
-                nombre_UCdesague: f.inspecciones_desague[0].ubicacion?.nombre_UCdesague ?? null,
-                id_Udesague:      f.inspecciones_desague[0].id_Udesague,
-                nombre_Udesague:  f.inspecciones_desague[0].uso?.nombre_Udesague        ?? null
-            } : null,
-            medidor: f.medidor_predio[0] ? {
-                numero_medidor:  f.medidor_predio[0].numero_medidor,
-                lectura_medidor: f.medidor_predio[0].lectura_medidor
-                    ? Number(f.medidor_predio[0].lectura_medidor)
-                    : null
-            } : null
-        }))
-
         return res.status(200).json({
             status:  200,
-            message: `${data.length} ficha(s) pendientes de verificación`,
-            data
+            message: `ficha(s) pendientes de verificación`,
+            data: fichasSinVerificar
         })
 
     } catch (error) {
