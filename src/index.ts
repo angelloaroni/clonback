@@ -380,11 +380,66 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
                 }
             }
         })
+        const fichasString = fichasSinVerificar.map(f => {
+            // Crear un objeto con todos los datos de la ficha combinados
+            const ficha: any = {
+                id_ficha: String(f.id_ficha),
+                nombre_inspector: f.nombre_inspector ?? "",
+                DNI_inspector: f.DNI_inspector ?? ""
+            }
+
+            // Agregar datos de condiciones_predio
+            if (f.condiciones_predio.length > 0) {
+                const c = f.condiciones_predio[0]!
+                ficha.predio_habitado = String(c.predio_habitado)
+                ficha.id_acPredio = String(c.id_acPredio)
+                ficha.tipo_predio = c.tipo_predio?.nombre_tPredio ?? ""
+                ficha.actividad = c.actividad?.nombre_acPredio ?? ""
+                ficha.latitud_predio = c.georef?.latitud_predio?.toString() ?? ""
+                ficha.longitud_predio = c.georef?.longitud_predio?.toString() ?? ""
+            }
+
+            // Agregar datos de conexiones_agua
+            if (f.conexiones_agua.length > 0) {
+                const c = f.conexiones_agua[0]!
+                ficha.material_pista = c.material_pista ?? ""
+                ficha.material_vereda = c.material_vereda ?? ""
+                ficha.ubicacion_conexion = c.ubicacion?.nombre_Uconexion ?? ""
+                ficha.situacion_conexion = c.situacion?.nombre_Sconexion ?? ""
+                ficha.lugar_conexion = c.lugar?.nombre_Lconexion ?? ""
+                ficha.datos_conexion = c.datos?.nombre_Dconexion ?? ""
+                ficha.latitud_conexion = c.georef?.latitud_conexion?.toString() ?? ""
+                ficha.longitud_conexion = c.georef?.longitud_conexion?.toString() ?? ""
+                ficha.caja = String(c.estado?.caja ?? "")
+                ficha.marco_tapa = String(c.estado?.marco_tapa ?? "")
+            }
+
+            // Agregar datos de inspecciones_desague
+            if (f.inspecciones_desague.length > 0) {
+                const d = f.inspecciones_desague[0]!
+                ficha.ubicacion_desague = d.ubicacion?.nombre_UCdesague ?? ""
+                ficha.uso_desague = d.uso?.nombre_Udesague ?? ""
+                ficha.latitud_desague = d.georef?.latitud_desague?.toString() ?? ""
+                ficha.longitud_desague = d.georef?.longitud_desague?.toString() ?? ""
+                ficha.estado_desague = d.estado?.nombre_Cdesague ?? ""
+            }
+
+            // Agregar datos de medidor_predio
+            if (f.medidor_predio.length > 0) {
+                const m = f.medidor_predio[0]!
+                ficha.id_medidorP = String(m.id_medidorP)
+                ficha.tipo_medidor = m.tipo_medidor ?? ""
+                ficha.numero_medidor = m.numero_medidor ?? ""
+                ficha.lectura_medidor = m.lectura_medidor?.toString() ?? ""
+            }
+
+            return ficha
+        })
 
         return res.status(200).json({
             status:  200,
             message: `ficha(s) pendientes de verificación`,
-            data: fichasSinVerificar
+            data: fichasString
         })
 
     } catch (error) {
