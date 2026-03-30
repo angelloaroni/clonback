@@ -374,6 +374,8 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
                 },
                 medidor_predio: {
                     select: {
+                        id_medidorP: true,
+                        tipo_medidor: true,
                         numero_medidor:  true,
                         lectura_medidor: true
                     }
