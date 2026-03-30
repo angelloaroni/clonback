@@ -343,33 +343,31 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
                 id_eps:           true,
                 condiciones_predio: {
                     select: {
-                        id_tPredio:      true,
                         predio_habitado: true,
                         id_acPredio:     true,
                         tipo_predio:     { select: { nombre_tPredio:  true } },
-                        actividad:       { select: { nombre_acPredio: true } }
+                        actividad:       { select: { nombre_acPredio: true } },
+                        georef:   { select: { latitud_predio: true, longitud_predio: true } }
                     }
                 },
                 conexiones_agua: {
                     select: {
-                        id_Uconexion:      true,
-                        id_Sconexion:      true,
-                        id_Lconexion:      true,
-                        id_Dconexion:      true,
                         material_pista:    true,
                         material_vereda:   true,
                         ubicacion: { select: { nombre_Uconexion: true } },
                         situacion: { select: { nombre_Sconexion: true } },
                         lugar:     { select: { nombre_Lconexion: true } },
-                        datos:     { select: { nombre_Dconexion: true } }
+                        datos:     { select: { nombre_Dconexion: true } },
+                        georef:    { select: { latitud_conexion: true, longitud_conexion: true } },
+                        estado: { select: { caja: true, marco_tapa: true } }
                     }
                 },
                 inspecciones_desague: {
                     select: {
-                        id_UCdesague: true,
-                        id_Udesague:  true,
                         ubicacion:    { select: { nombre_UCdesague: true } },
-                        uso:          { select: { nombre_Udesague:  true } }
+                        uso:          { select: { nombre_Udesague:  true } },
+                        georef:       { select: { latitud_desague: true, longitud_desague: true } },
+                        estado: { select: { nombre_Cdesague: true } }
                     }
                 },
                 medidor_predio: {
