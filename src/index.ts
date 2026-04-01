@@ -25,10 +25,6 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     next()
 })
 
-app.listen(PORT, () => {
-    console.log(`Servidor corriendo en el puerto ${PORT}`)
-})
-
 // ── LOGIN ─────────────────────────────────────────────────────────────────────
 app.get("/api/login", async (req: Request, res: Response) => {
     try {
@@ -166,7 +162,8 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
             conexion_agua,
             inspeccion_desague,
             medidores,
-            evidencias
+            evidencias,
+            otros 
         } = req.body
 
         const nuevaFicha = await prisma.$transaction(async () => {
@@ -208,6 +205,7 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                     await prisma.medidor_predio.create({
                         data: {
                             id_ficha:        idFicha,
+                            tipo_medidor:    medidor.tipo_medidor    ?? null,
                             numero_medidor:  medidor.numero_medidor  ?? null,
                             lectura_medidor: medidor.lectura_medidor ?? null,
                             id_eps:          ficha.id_eps
@@ -235,7 +233,7 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                             id_Uconexion:    conexion.id_Uconexion    ?? null,
                             id_geoConexion:  id_geoConexion,
                             id_Sconexion:    conexion.id_Sconexion    ?? null,
-                            id_estado_caja:  null, // no se captura aún — evita FK violation
+                            id_estado_caja:  null, 
                             id_Lconexion:    conexion.id_Lconexion    ?? null,
                             material_pista:  conexion.material_pista  ?? null,
                             material_vereda: conexion.material_vereda ?? null,
@@ -279,9 +277,20 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
 
             if (evidencias && Array.isArray(evidencias) && evidencias.length > 0) {
                 await prisma.evidencia.createMany({
-                    data: evidencias.map((foto: string) => ({
-                        id_ficha:    idFicha,
-                        url_archivo: foto
+                    data: evidencias.map((ev: { tipo_evidencia?: string; url_archivo?: string }) => ({
+                        id_ficha:       idFicha,
+                        tipo_evidencia: ev.tipo_evidencia ?? null,
+                        url_archivo:    ev.url_archivo    ?? null
+                    }))
+                })
+            }
+
+            if (otros && Array.isArray(otros) && otros.length > 0) {
+                await prisma.otro.createMany({
+                    data: otros.map((o: { tipo_otro: string; texto_otro: string }) => ({
+                        id_ficha:   idFicha,
+                        tipo_otro:  o.tipo_otro,
+                        texto_otro: o.texto_otro
                     }))
                 })
             }
@@ -334,7 +343,7 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
             where: {
                 id_eps:      id_eps,
                 esCorrecto:  true,
-                verificados: { none: {} }  // sin registro en tabla verificado
+                verificados: { none: {} }  
             },
             select: {
                 id_ficha:         true,
@@ -381,14 +390,12 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
             }
         })
         const fichasString = fichasSinVerificar.map(f => {
-            // Crear un objeto con todos los datos de la ficha combinados
             const ficha: any = {
                 id_ficha: String(f.id_ficha),
                 nombre_inspector: f.nombre_inspector ?? "",
                 DNI_inspector: f.DNI_inspector ?? ""
             }
 
-            // Agregar datos de condiciones_predio
             if (f.condiciones_predio.length > 0) {
                 const c = f.condiciones_predio[0]!
                 ficha.predio_habitado = String(c.predio_habitado)
@@ -399,7 +406,6 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
                 ficha.longitud_predio = c.georef?.longitud_predio?.toString() ?? ""
             }
 
-            // Agregar datos de conexiones_agua
             if (f.conexiones_agua.length > 0) {
                 const c = f.conexiones_agua[0]!
                 ficha.material_pista = c.material_pista ?? ""
@@ -414,7 +420,6 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
                 ficha.marco_tapa = String(c.estado?.marco_tapa ?? "")
             }
 
-            // Agregar datos de inspecciones_desague
             if (f.inspecciones_desague.length > 0) {
                 const d = f.inspecciones_desague[0]!
                 ficha.ubicacion_desague = d.ubicacion?.nombre_UCdesague ?? ""
@@ -424,7 +429,6 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
                 ficha.estado_desague = d.estado?.nombre_Cdesague ?? ""
             }
 
-            // Agregar datos de medidor_predio
             if (f.medidor_predio.length > 0) {
                 const m = f.medidor_predio[0]!
                 ficha.id_medidorP = String(m.id_medidorP)
@@ -447,7 +451,7 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
         return res.status(500).json({ error: "Error interno del servidor" })
     }
 })
-//luego se puede quitar pero eto es nomas para mostrar q esta llegnado al bacjend
+
 app.post("/api/fichas/test", async (req: Request, res: Response) => {
     console.log("prueba de q el json esta llegando:", JSON.stringify(req.body, null, 2))
     return res.status(200).json({
@@ -456,14 +460,15 @@ app.post("/api/fichas/test", async (req: Request, res: Response) => {
     })
 })
 
+// ── SUMINISTROS ───────────────────────────────────────────────────────────────
 app.get("/api/suministros_para_ficha", async (req: Request, res: Response) => {
     try {
         const id_eps = Number(req.query.id_eps)
         const count = await prisma.suministro.count({
             where: { id_eps: id_eps }
-        });
+        })
 
-        const randomOffset = Math.floor(Math.random() * count);
+        const randomOffset = Math.floor(Math.random() * count)
 
         const suministros = await prisma.suministro.findMany({
             where: { id_eps: id_eps },
@@ -476,20 +481,30 @@ app.get("/api/suministros_para_ficha", async (req: Request, res: Response) => {
                 lat_predio: true,
                 lon_predio: true
             }
-        });
-        return res.status(200).json({
-            status: 200,
-            message: `${suministros.length} suministro(s) encontrado(s)`,
-            data: suministros
         })
 
-    }
-    catch (error) {
+        const suministrosMapeados = suministros.map(s => ({
+            id_suministro:    s.id_suministro,
+            id_ruta:          null,
+            codigo_usuario:   null,
+            nombre_completo:  s.nombre_titular ?? null,
+            direccion:        s.direccion ?? null,
+            referencia_direccion: null,
+            latitud_predio:   s.lat_predio  ? Number(s.lat_predio)  : null,
+            longitud_predio:  s.lon_predio  ? Number(s.lon_predio)  : null
+        }))
+
+        return res.status(200).json({
+            status: 200,
+            message: `${suministrosMapeados.length} suministro(s) encontrado(s)`,
+            data: suministrosMapeados
+        })
+
+    } catch (error) {
         console.error("Error al obtener suministros para ficha:", error)
         return res.status(500).json({ error: "Error interno del servidor" })
     }
 })
-
 
 app.listen(Number(PORT), "0.0.0.0", () => {
     console.log(`Servidor ejecutándose en el puerto ${PORT}`)
