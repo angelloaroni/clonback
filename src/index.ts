@@ -312,8 +312,14 @@ app.post("/api/verificado", async (req: Request, res: Response) => {
     try {
         const { id_ficha, id_usuario, id_eps, informacion, aprobado } = req.body
 
-        const verificado = await prisma.verificado.create({
-            data: {
+        const verificado = await prisma.verificado.upsert({
+            where: { id_ficha: id_ficha },
+            update: {
+                informacion: informacion ?? null,
+                id_usuario:  id_usuario,
+                id_eps:      id_eps
+            },
+            create: {
                 id_ficha:    id_ficha,
                 id_usuario:  id_usuario,
                 id_eps:      id_eps,
@@ -321,9 +327,11 @@ app.post("/api/verificado", async (req: Request, res: Response) => {
             }
         })
 
+        const estado = aprobado === true || aprobado === "true"
+
         await prisma.ficha.update({
             where: { id_ficha: id_ficha },
-            data:  { esCorrecto: aprobado === true }
+            data:  { esCorrecto: estado }
         })
 
         res.status(200).json({ message: "Verificado creado correctamente", data: verificado })
