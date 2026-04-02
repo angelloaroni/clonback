@@ -343,8 +343,8 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
         const fichasSinVerificar = await prisma.ficha.findMany({
             where: {
                 id_eps: id_eps,
-                esCorrecto: true
-                // sin registro en tabla verificado
+                esCorrecto: true,
+                verificados: { none: {} }  // sin registro en tabla verificado
             },
             select: {
                 id_ficha: true,
