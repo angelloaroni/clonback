@@ -29,7 +29,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.get("/api/login", async (req: Request, res: Response) => {
     try {
         const nombreUsuario = req.query.nombreUsuario as string
-        const DNI           = req.query.DNI           as string
+        const DNI = req.query.DNI as string
 
         if (!nombreUsuario || !DNI) {
             return res.status(400).send({ status: 400, message: "Faltan datos" })
@@ -38,14 +38,14 @@ app.get("/api/login", async (req: Request, res: Response) => {
         const usuario = await prisma.usuario.findFirst({
             where: { contrasena: DNI, nombre_completo: nombreUsuario },
             select: {
-                id_usuario:      true,
-                codigo_usuario:  true,
-                dni_usuario:     true,
+                id_usuario: true,
+                codigo_usuario: true,
+                dni_usuario: true,
                 nombre_completo: true,
-                id_eps:          true,
-                cargo_usuario:   true,
-                firma:           true,
-                contrasena:      true
+                id_eps: true,
+                cargo_usuario: true,
+                firma: true,
+                contrasena: true
             }
         })
 
@@ -62,23 +62,26 @@ app.get("/api/login", async (req: Request, res: Response) => {
 })
 
 // ── UPLOAD DE FOTOS ───────────────────────────────────────────────────────────
-const carpetaDestino = process.env.CARPETA_FOTOS || "C:\\Users\\Angelo\\Desktop\\Vscode\\pruebaFotos"
+const carpetaDestino = process.env.CARPETA_FOTOS || "D:\\6 TRABAJO\\EVIDENCIA"
 if (!fs.existsSync(carpetaDestino)) {
     fs.mkdirSync(carpetaDestino, { recursive: true })
 }
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => { cb(null, carpetaDestino) },
-    filename:    (req, file, cb) => { cb(null, file.originalname) }
+    filename: (req, file, cb) => { cb(null, file.originalname) }
 })
 
 const upload = multer({ storage })
 
 app.post("/api/upload", upload.single("foto"), (req: Request, res: Response) => {
     try {
-        console.log("Error al subir imagen:", carpetaDestino)
+        console.log("Imagen guardada en PC", carpetaDestino)
 
-        return res.status(200).json({ message: "Imagen guardada en PC", file: req.file })
+        return res.status(200).json({
+            message: "Imagen guardada en PC", url: `http://[IP_ADDRESS]/uploads/${req.file?.filename}`,
+            file: req.file
+        })
     } catch (error) {
         console.log("Error al subir imagen:", error)
         console.error(error)
@@ -102,35 +105,35 @@ app.get("/api/informacionFicha", async (req: Request, res: Response) => {
             usoDesague
         ] = await Promise.all([
             prisma.tipo_predio.findMany({
-                where:  { tipoPredioEps:  { some: { id_eps } } },
+                where: { tipoPredioEps: { some: { id_eps } } },
                 select: { id_tPredio: true, nombre_tPredio: true }
             }),
             prisma.actividad_del_predio.findMany({
-                where:  { actividadDelPredioEps: { some: { id_eps } } },
+                where: { actividadDelPredioEps: { some: { id_eps } } },
                 select: { id_acPredio: true, nombre_acPredio: true }
             }),
             prisma.ubicacion_conexion.findMany({
-                where:  { ubicacionConexionEps: { some: { id_eps } } },
+                where: { ubicacionConexionEps: { some: { id_eps } } },
                 select: { id_Uconexion: true, nombre_Uconexion: true }
             }),
             prisma.situacion_conexion.findMany({
-                where:  { situacionConexionEps: { some: { id_eps } } },
+                where: { situacionConexionEps: { some: { id_eps } } },
                 select: { id_Sconexion: true, nombre_Sconexion: true }
             }),
             prisma.lugar_conexion.findMany({
-                where:  { lugarConexionEps: { some: { id_eps } } },
+                where: { lugarConexionEps: { some: { id_eps } } },
                 select: { id_Lconexion: true, nombre_Lconexion: true }
             }),
             prisma.datos_conexion_impedimentos.findMany({
-                where:  { datosConexionImpedimentosEps: { some: { id_eps } } },
+                where: { datosConexionImpedimentosEps: { some: { id_eps } } },
                 select: { id_Dconexion: true, nombre_Dconexion: true }
             }),
             prisma.ubicacion_conexion_desague.findMany({
-                where:  { ubicacionConexionDesagueEps: { some: { id_eps } } },
+                where: { ubicacionConexionDesagueEps: { some: { id_eps } } },
                 select: { id_UCdesague: true, nombre_UCdesague: true }
             }),
             prisma.uso_desague.findMany({
-                where:  { usoDesagueEps: { some: { id_eps } } },
+                where: { usoDesagueEps: { some: { id_eps } } },
                 select: { id_Udesague: true, nombre_Udesague: true }
             })
         ])
@@ -166,7 +169,7 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
             inspeccion_desague,
             medidores,
             evidencias,
-            otros 
+            otros
         } = req.body
 
         const nuevaFicha = await prisma.$transaction(async () => {
@@ -174,12 +177,12 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
             const fichaCreada = await prisma.ficha.create({
                 data: {
                     nombre_inspector: ficha.nombre_inspector,
-                    id_inspector:     ficha.id_inspector,
-                    DNI_inspector:    ficha.DNI_inspector,
-                    firma_inspector:  ficha.firma_inspector,
-                    id_eps:           ficha.id_eps,
-                    id_suministro:    ficha.id_suministro,
-                    esCorrecto:       true
+                    id_inspector: ficha.id_inspector,
+                    DNI_inspector: ficha.DNI_inspector,
+                    firma_inspector: ficha.firma_inspector,
+                    id_eps: ficha.id_eps,
+                    id_suministro: ficha.id_suministro,
+                    esCorrecto: true
 
                 }
             })
@@ -187,20 +190,20 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
 
             const geoPredio = await prisma.georeferencia_predio.create({
                 data: {
-                    latitud_predio:  georeferencia_predio?.latitud_predio  ?? null,
+                    latitud_predio: georeferencia_predio?.latitud_predio ?? null,
                     longitud_predio: georeferencia_predio?.longitud_predio ?? null,
-                    id_eps:          ficha.id_eps
+                    id_eps: ficha.id_eps
                 }
             })
 
             await prisma.condicion_del_predio.create({
                 data: {
-                    id_ficha:        idFicha,
-                    id_geoPredio:    geoPredio.id_geoPredio,
-                    id_tPredio:      condicion_del_predio.id_tPredio      ?? null,
+                    id_ficha: idFicha,
+                    id_geoPredio: geoPredio.id_geoPredio,
+                    id_tPredio: condicion_del_predio.id_tPredio ?? null,
                     predio_habitado: condicion_del_predio.predio_habitado ?? null,
-                    id_acPredio:     condicion_del_predio.id_acPredio     ?? null,
-                    id_eps:          ficha.id_eps
+                    id_acPredio: condicion_del_predio.id_acPredio ?? null,
+                    id_eps: ficha.id_eps
                 }
             })
 
@@ -208,11 +211,11 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                 for (const medidor of medidores) {
                     await prisma.medidor_predio.create({
                         data: {
-                            id_ficha:        idFicha,
-                            tipo_medidor:    medidor.tipo_medidor    ?? null,
-                            numero_medidor:  medidor.numero_medidor  ?? null,
+                            id_ficha: idFicha,
+                            tipo_medidor: medidor.tipo_medidor ?? null,
+                            numero_medidor: medidor.numero_medidor ?? null,
                             lectura_medidor: medidor.lectura_medidor ?? null,
-                            id_eps:          ficha.id_eps
+                            id_eps: ficha.id_eps
                         }
                     })
                 }
@@ -224,25 +227,25 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                     if (conexion.latitud_conexion != null && conexion.longitud_conexion != null) {
                         const geoConexion = await prisma.georeferencia_conexion.create({
                             data: {
-                                latitud_conexion:  conexion.latitud_conexion,
+                                latitud_conexion: conexion.latitud_conexion,
                                 longitud_conexion: conexion.longitud_conexion,
-                                id_eps:            ficha.id_eps
+                                id_eps: ficha.id_eps
                             }
                         })
                         id_geoConexion = geoConexion.id_geoConexion
                     }
                     await prisma.conexion_agua_predio.create({
                         data: {
-                            id_ficha:        idFicha,
-                            id_Uconexion:    conexion.id_Uconexion    ?? null,
-                            id_geoConexion:  id_geoConexion,
-                            id_Sconexion:    conexion.id_Sconexion    ?? null,
-                            id_estado_caja:  null, 
-                            id_Lconexion:    conexion.id_Lconexion    ?? null,
-                            material_pista:  conexion.material_pista  ?? null,
+                            id_ficha: idFicha,
+                            id_Uconexion: conexion.id_Uconexion ?? null,
+                            id_geoConexion: id_geoConexion,
+                            id_Sconexion: conexion.id_Sconexion ?? null,
+                            id_estado_caja: null,
+                            id_Lconexion: conexion.id_Lconexion ?? null,
+                            material_pista: conexion.material_pista ?? null,
                             material_vereda: conexion.material_vereda ?? null,
-                            id_Dconexion:    conexion.id_Dconexion    ?? null,
-                            id_eps:          ficha.id_eps
+                            id_Dconexion: conexion.id_Dconexion ?? null,
+                            id_eps: ficha.id_eps
                         }
                     })
                 }
@@ -253,27 +256,27 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
                 if (inspeccion_desague.latitud_desague != null && inspeccion_desague.longitud_desague != null) {
                     const geoDesague = await prisma.georreferencia_desague.create({
                         data: {
-                            latitud_desague:  inspeccion_desague.latitud_desague,
+                            latitud_desague: inspeccion_desague.latitud_desague,
                             longitud_desague: inspeccion_desague.longitud_desague,
-                            id_eps:           ficha.id_eps
+                            id_eps: ficha.id_eps
                         }
                     })
                     id_geoDesague = geoDesague.id_geoDesague
                 }
                 if (
-                    inspeccion_desague.id_Cdesague  != null ||
+                    inspeccion_desague.id_Cdesague != null ||
                     inspeccion_desague.id_UCdesague != null ||
-                    inspeccion_desague.id_Udesague  != null ||
-                    id_geoDesague                   != null
+                    inspeccion_desague.id_Udesague != null ||
+                    id_geoDesague != null
                 ) {
                     await prisma.inspeccion_desague.create({
                         data: {
-                            id_ficha:      idFicha,
-                            id_Cdesague:   inspeccion_desague.id_Cdesague  ?? null,
-                            id_UCdesague:  inspeccion_desague.id_UCdesague ?? null,
+                            id_ficha: idFicha,
+                            id_Cdesague: inspeccion_desague.id_Cdesague ?? null,
+                            id_UCdesague: inspeccion_desague.id_UCdesague ?? null,
                             id_geoDesague: id_geoDesague,
-                            id_Udesague:   inspeccion_desague.id_Udesague  ?? null,
-                            id_eps:        ficha.id_eps
+                            id_Udesague: inspeccion_desague.id_Udesague ?? null,
+                            id_eps: ficha.id_eps
                         }
                     })
                 }
@@ -282,9 +285,9 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
             if (evidencias && Array.isArray(evidencias) && evidencias.length > 0) {
                 await prisma.evidencia.createMany({
                     data: evidencias.map((ev: { tipo_evidencia?: string; url_archivo?: string }) => ({
-                        id_ficha:       idFicha,
+                        id_ficha: idFicha,
                         tipo_evidencia: ev.tipo_evidencia ?? null,
-                        url_archivo:    ev.url_archivo    ?? null
+                        url_archivo: ev.url_archivo ?? null
                     }))
                 })
             }
@@ -292,8 +295,8 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
             if (otros && Array.isArray(otros) && otros.length > 0) {
                 await prisma.otro.createMany({
                     data: otros.map((o: { tipo_otro: string; texto_otro: string }) => ({
-                        id_ficha:   idFicha,
-                        tipo_otro:  o.tipo_otro,
+                        id_ficha: idFicha,
+                        tipo_otro: o.tipo_otro,
                         texto_otro: o.texto_otro
                     }))
                 })
@@ -320,13 +323,13 @@ app.post("/api/verificado", async (req: Request, res: Response) => {
             where: { id_ficha: id_ficha },
             update: {
                 informacion: informacion ?? null,
-                id_usuario:  id_usuario,
-                id_eps:      id_eps
+                id_usuario: id_usuario,
+                id_eps: id_eps
             },
             create: {
-                id_ficha:    id_ficha,
-                id_usuario:  id_usuario,
-                id_eps:      id_eps,
+                id_ficha: id_ficha,
+                id_usuario: id_usuario,
+                id_eps: id_eps,
                 informacion: informacion ?? null
             }
         })
@@ -335,7 +338,7 @@ app.post("/api/verificado", async (req: Request, res: Response) => {
 
         await prisma.ficha.update({
             where: { id_ficha: id_ficha },
-            data:  { esCorrecto: estado }
+            data: { esCorrecto: estado }
         })
 
         res.status(200).json({ message: "Verificado creado correctamente", data: verificado })
@@ -349,45 +352,45 @@ app.post("/api/verificado", async (req: Request, res: Response) => {
 app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
     try {
         const id_usuario = Number(req.query.id_usuario)
-        const id_eps     = Number(req.query.id_eps)
+        const id_eps = Number(req.query.id_eps)
 
         const fichasSinVerificar = await prisma.ficha.findMany({
             where: {
-                id_eps:      id_eps,
-                esCorrecto:  true,
-                verificados: { none: {} }  
+                id_eps: id_eps,
+                esCorrecto: true,
+                verificados: { none: {} }
             },
             select: {
-                id_ficha:         true,
+                id_ficha: true,
                 nombre_inspector: true,
-                DNI_inspector:    true,
-                id_eps:           true,
+                DNI_inspector: true,
+                id_eps: true,
                 condiciones_predio: {
                     select: {
                         predio_habitado: true,
-                        id_acPredio:     true,
-                        tipo_predio:     { select: { nombre_tPredio:  true } },
-                        actividad:       { select: { nombre_acPredio: true } },
-                        georef:   { select: { latitud_predio: true, longitud_predio: true } }
+                        id_acPredio: true,
+                        tipo_predio: { select: { nombre_tPredio: true } },
+                        actividad: { select: { nombre_acPredio: true } },
+                        georef: { select: { latitud_predio: true, longitud_predio: true } }
                     }
                 },
                 conexiones_agua: {
                     select: {
-                        material_pista:    true,
-                        material_vereda:   true,
+                        material_pista: true,
+                        material_vereda: true,
                         ubicacion: { select: { nombre_Uconexion: true } },
                         situacion: { select: { nombre_Sconexion: true } },
-                        lugar:     { select: { nombre_Lconexion: true } },
-                        datos:     { select: { nombre_Dconexion: true } },
-                        georef:    { select: { latitud_conexion: true, longitud_conexion: true } },
+                        lugar: { select: { nombre_Lconexion: true } },
+                        datos: { select: { nombre_Dconexion: true } },
+                        georef: { select: { latitud_conexion: true, longitud_conexion: true } },
                         estado: { select: { caja: true, marco_tapa: true } }
                     }
                 },
                 inspecciones_desague: {
                     select: {
-                        ubicacion:    { select: { nombre_UCdesague: true } },
-                        uso:          { select: { nombre_Udesague:  true } },
-                        georef:       { select: { latitud_desague: true, longitud_desague: true } },
+                        ubicacion: { select: { nombre_UCdesague: true } },
+                        uso: { select: { nombre_Udesague: true } },
+                        georef: { select: { latitud_desague: true, longitud_desague: true } },
                         estado: { select: { nombre_Cdesague: true } }
                     }
                 },
@@ -395,7 +398,7 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
                     select: {
                         id_medidorP: true,
                         tipo_medidor: true,
-                        numero_medidor:  true,
+                        numero_medidor: true,
                         lectura_medidor: true
                     }
                 }
@@ -453,7 +456,7 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
         })
 
         return res.status(200).json({
-            status:  200,
+            status: 200,
             message: `ficha(s) pendientes de verificación`,
             data: fichasString
         })
@@ -467,7 +470,7 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
 app.post("/api/fichas/test", async (req: Request, res: Response) => {
     console.log("prueba de q el json esta llegando:", JSON.stringify(req.body, null, 2))
     return res.status(200).json({
-        message:         "Test OK - datos recibidos correctamente",
+        message: "Test OK - datos recibidos correctamente",
         camposRecibidos: Object.keys(req.body)
     })
 })
@@ -496,14 +499,14 @@ app.get("/api/suministros_para_ficha", async (req: Request, res: Response) => {
         })
 
         const suministrosMapeados = suministros.map(s => ({
-            id_suministro:    s.id_suministro,
-            id_ruta:          null,
-            codigo_usuario:   null,
-            nombre_completo:  s.nombre_titular ?? null,
-            direccion:        s.direccion ?? null,
+            id_suministro: s.id_suministro,
+            id_ruta: null,
+            codigo_usuario: null,
+            nombre_completo: s.nombre_titular ?? null,
+            direccion: s.direccion ?? null,
             referencia_direccion: null,
-            latitud_predio:   s.lat_predio  ? Number(s.lat_predio)  : null,
-            longitud_predio:  s.lon_predio  ? Number(s.lon_predio)  : null
+            latitud_predio: s.lat_predio ? Number(s.lat_predio) : null,
+            longitud_predio: s.lon_predio ? Number(s.lon_predio) : null
         }))
 
         return res.status(200).json({
