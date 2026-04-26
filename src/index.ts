@@ -5,6 +5,12 @@ import cors from "cors"
 import { PrismaClient } from "./generated/prisma"
 import multer from "multer"
 import fs from "fs"
+import path from "path"
+import { authMiddleware } from "./middleware/authMiddleware"
+import authRoutes from "./auth/authRoutes"
+import { AuthRequest } from "./types"
+import { login } from "./auth/authService"
+import { decryptionMiddleware, encryptionMiddleware } from "./middleware/encryptionMiddleware"
 
 dotenv.config()
 
@@ -12,57 +18,74 @@ const app = express()
 const PORT = process.env.PORT || 5000
 const prisma = new PrismaClient()
 
+// ── Middleware de descifrado de peticiones (ANTES de bodyParser) ──────────────
+app.use(bodyParser.text({ type: "text/plain" }))
+app.use(decryptionMiddleware)
+
 app.use(bodyParser.json())
 app.use(bodyParser.urlencoded({ extended: true }))
+
 app.use(cors())
+// ── Middleware de cifrado de respuestas ────────────────────────────────────────
+app.use(encryptionMiddleware)
+
+// ── RUTAS DE AUTENTICACIÓN (públicas) ──────────────────────────────────────────
+app.use("/auth", authRoutes)
 
 // ── Middleware de log para todas las peticiones POST ──────────────────────────
 app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.method === "POST") {
+        console.log("1")
         console.log(`\n➡️  ${req.method} ${req.path}`)
         console.log(JSON.stringify(req.body, null, 2))
     }
     next()
 })
 
-// ── LOGIN ─────────────────────────────────────────────────────────────────────
+// ── LOGIN (DEPRECATED - usar POST /auth/login en su lugar) ────────────────────
 app.get("/api/login", async (req: Request, res: Response) => {
     try {
         const nombreUsuario = req.query.nombreUsuario as string
-        const DNI = req.query.DNI as string
+        const contrasena = req.query.DNI as string
 
-        if (!nombreUsuario || !DNI) {
-            return res.status(400).send({ status: 400, message: "Faltan datos" })
+        if (!nombreUsuario || !contrasena) {
+            return res.status(400).json({
+                status: 400,
+                message: "Faltan datos: nombreUsuario y DNI son requeridos"
+            })
         }
 
-        const usuario = await prisma.usuario.findFirst({
-            where: { contrasena: DNI, nombre_completo: nombreUsuario },
-            select: {
-                id_usuario: true,
-                codigo_usuario: true,
-                dni_usuario: true,
-                nombre_completo: true,
-                id_eps: true,
-                cargo_usuario: true,
-                firma: true,
-                contrasena: true
+        // Usar la función de login del authService
+        const resultado = await login(nombreUsuario, contrasena)
+
+        if (!resultado.success) {
+            return res.status(401).json({
+                status: 401,
+                message: resultado.message
+            })
+        }
+
+        // Devolver respuesta compatible con el formato anterior pero con JWT
+        return res.status(200).json({
+            status: 200,
+            message: "Información correcta",
+            data: {
+                ...resultado.usuario,
+                token: resultado.token // Agregar el token JWT
             }
         })
 
-        if (!usuario) {
-            return res.status(401).send({ status: 401, message: "Usuario o contraseña incorrectos" })
-        }
-
-        return res.send({ status: 200, message: "Información correcta", data: usuario })
-
     } catch (error) {
-        console.error(error)
-        return res.status(500).send({ status: 500, message: "Error al iniciar sesión" })
+        console.error("Error en login:", error)
+        return res.status(500).json({
+            status: 500,
+            message: "Error al iniciar sesión"
+        })
     }
 })
 
 // ── UPLOAD DE FOTOS ───────────────────────────────────────────────────────────
-const carpetaDestino = process.env.CARPETA_FOTOS || "D:\\6 TRABAJO\\EVIDENCIA"
+const carpetaDestino = process.env.CARPETA_FOTOS || "C:\\Fotos_app"
 if (!fs.existsSync(carpetaDestino)) {
     fs.mkdirSync(carpetaDestino, { recursive: true })
 }
@@ -74,23 +97,76 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage })
 
-app.post("/api/upload", upload.single("foto"), (req: Request, res: Response) => {
-    try {
-        console.log("Imagen guardada en PC", carpetaDestino)
+// ── UPLOAD DE FOTOS (requiere autenticación) ──────────────────────────────────
+app.post(
+    "/api/upload",
+    authMiddleware,
+    async (req: AuthRequest, res: Response, next: NextFunction) => {
+        try {
+            if (req.is("text/plain")) {
+                const body = req.body as any
 
-        return res.status(200).json({
-            message: "Imagen guardada en PC", url: `http://[IP_ADDRESS]/uploads/${req.file?.filename}`,
-            file: req.file
-        })
-    } catch (error) {
-        console.log("Error al subir imagen:", error)
-        console.error(error)
-        return res.status(500).json({ error: "Error al subir imagen" })
+                if (!body || typeof body !== "object") {
+                    return res.status(400).json({
+                        status: 400,
+                        message: "Body no válido para upload cifrado",
+                        type: "INVALID_UPLOAD_PAYLOAD"
+                    })
+                }
+
+                const fileName = body.fileName || body.name
+                const fileData = body.fileData || body.data || body.fileBase64
+
+                if (!fileName || !fileData) {
+                    return res.status(400).json({
+                        status: 400,
+                        message: "Faltan fileName o fileData en el payload cifrado",
+                        type: "MISSING_UPLOAD_FIELDS"
+                    })
+                }
+
+                const buffer = Buffer.from(fileData, "base64")
+                const filePath = path.join(carpetaDestino, fileName)
+
+                await fs.promises.writeFile(filePath, buffer)
+                console.log("Imagen guardada en PC (cifrada)", filePath)
+
+                return res.status(200).json({
+                    message: "Imagen guardada en PC",
+                    url: `http://[IP_ADDRESS]/uploads/${fileName}`,
+                    file: {
+                        originalname: fileName,
+                        filename: fileName,
+                        path: filePath
+                    }
+                })
+            }
+
+            next()
+        } catch (error) {
+            console.error("Error en upload cifrado:", error)
+            return res.status(500).json({ error: "Error al subir imagen cifrada" })
+        }
+    },
+    upload.single("foto"),
+    (req: AuthRequest, res: Response) => {
+        try {
+            console.log("Imagen guardada en PC", carpetaDestino)
+
+            return res.status(200).json({
+                message: "Imagen guardada en PC", url: `http://[IP_ADDRESS]/uploads/${req.file?.filename}`,
+                file: req.file
+            })
+        } catch (error) {
+            console.log("Error al subir imagen:", error)
+            console.error(error)
+            return res.status(500).json({ error: "Error al subir imagen" })
+        }
     }
-})
+)
 
-// ── INFORMACIÓN DE CATÁLOGOS ──────────────────────────────────────────────────
-app.get("/api/informacionFicha", async (req: Request, res: Response) => {
+// ── INFORMACIÓN DE CATÁLOGOS (requiere autenticación) ──────────────────────────
+app.get("/api/informacionFicha", authMiddleware, async (req: AuthRequest, res: Response) => {
     try {
         const id_eps = Number(req.query.id_eps)
 
@@ -158,8 +234,8 @@ app.get("/api/informacionFicha", async (req: Request, res: Response) => {
     }
 })
 
-// ── CREAR FICHA ───────────────────────────────────────────────────────────────
-app.post("/api/fichas", async (req: Request, res: Response) => {
+// ── CREAR FICHA (requiere autenticación) ───────────────────────────────────────
+app.post("/api/fichas", authMiddleware, async (req: AuthRequest, res: Response) => {
     try {
         const {
             ficha,
@@ -314,8 +390,8 @@ app.post("/api/fichas", async (req: Request, res: Response) => {
     }
 })
 
-// ── VERIFICADO ────────────────────────────────────────────────────────────────
-app.post("/api/verificado", async (req: Request, res: Response) => {
+// ── VERIFICADO (requiere autenticación) ────────────────────────────────────────
+app.post("/api/verificado", authMiddleware, async (req: AuthRequest, res: Response) => {
     try {
         const { id_ficha, id_usuario, id_eps, informacion, aprobado } = req.body
 
@@ -349,7 +425,8 @@ app.post("/api/verificado", async (req: Request, res: Response) => {
     }
 })
 
-app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
+// ── OBTENER FICHAS PARA VERIFICADOR (requiere autenticación) ───────────────────
+app.get("/api/fichas/verificador", authMiddleware, async (req: AuthRequest, res: Response) => {
     try {
         const id_usuario = Number(req.query.id_usuario)
         const id_eps = Number(req.query.id_eps)
@@ -467,7 +544,7 @@ app.get("/api/fichas/verificador", async (req: Request, res: Response) => {
     }
 })
 
-app.post("/api/fichas/test", async (req: Request, res: Response) => {
+app.post("/api/fichas/test", authMiddleware, async (req: AuthRequest, res: Response) => {
     console.log("prueba de q el json esta llegando:", JSON.stringify(req.body, null, 2))
     return res.status(200).json({
         message: "Test OK - datos recibidos correctamente",
@@ -475,8 +552,8 @@ app.post("/api/fichas/test", async (req: Request, res: Response) => {
     })
 })
 
-// ── SUMINISTROS ───────────────────────────────────────────────────────────────
-app.get("/api/suministros_para_ficha", async (req: Request, res: Response) => {
+// ── SUMINISTROS (requiere autenticación) ──────────────────────────────────────
+app.get("/api/suministros_para_ficha", authMiddleware, async (req: AuthRequest, res: Response) => {
     try {
         const id_eps = Number(req.query.id_eps)
         const count = await prisma.suministro.count({
