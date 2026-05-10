@@ -11,7 +11,7 @@ export const decryptionMiddleware = (req: Request, res: Response, next: NextFunc
         console.log(`📨 [Middleware Descifrado] ${req.method} ${req.path}`)
         console.log(`   Content-Type: ${req.headers['content-type']}`)
         console.log(`   Body type: ${typeof req.body}`)
-        
+
         // Solo procesar si hay body y es string (posiblemente cifrado)
         if (req.body && typeof req.body === 'string' && req.body.length > 0) {
             console.log(`   Body es string, verificando si está cifrado...`)
@@ -62,13 +62,13 @@ export const encryptionMiddleware = (req: Request, res: Response, next: NextFunc
 
         // Verificar si el cliente solicita cifrado
         const clientWantsEncryption = req.headers['accept-encryption'] === 'true' ||
-                                     req.headers['x-encrypt-response'] === 'true'
+            req.headers['x-encrypt-response'] === 'true'
 
         if (clientWantsEncryption) {
             console.log("🔒 Cifrando respuesta para:", req.path)
 
             // Sobrescribir res.send
-            res.send = function(body: any) {
+            res.send = function (body: any) {
                 try {
                     if (typeof body === 'object') {
                         body = JSON.stringify(body)
@@ -90,7 +90,7 @@ export const encryptionMiddleware = (req: Request, res: Response, next: NextFunc
             }
 
             // Sobrescribir res.json
-            res.json = function(body: any) {
+            res.json = function (body: any) {
                 try {
                     const jsonString = JSON.stringify(body)
                     const encryptedBody = cifrarDatos(jsonString)
